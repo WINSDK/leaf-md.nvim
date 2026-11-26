@@ -1,0 +1,102 @@
+# leaf-md.nvim
+
+A Neovim plugin that shows a Markdown file the same way
+[leaf](https://github.com/DeepanshuMishraa/leaf) shows it. `:Leaf` turns the
+current window into the reader. The goal is the same characters, in the same
+cells, with the same colors as leaf, not "nice Markdown".
+
+## Rules
+
+- Do not run leaf (or anything else) in a Neovim `:terminal` to get the
+  output. The plugin draws the page itself, in a normal buffer.
+- Assume a modern terminal: Ghostty, with truecolor and the Kitty graphics
+  protocol. Do not add fallbacks for Sixel, half blocks or 256 colors.
+- Do not depend on image.nvim. If its code is useful, copy only the minimum
+  that is needed into this plugin.
+- A change is correct only when the libghostty test shows the same screen as
+  leaf.
+
+## Reference source
+
+leaf is MIT licensed. This port tracks leaf **v0.21.3**, commit
+`6efc88b64f3f11b8b2dcd779762b2c713cd3f02b`.
+
+Clone it into `upstream/` (git ignores it):
+
+```sh
+jj git clone https://github.com/DeepanshuMishraa/leaf upstream
+```
+
+The Markdown path in leaf:
+
+| File | Job |
+|---|---|
+| `src/markdown.rs` | Load the file: front matter, `\(..\)` math, images, Mermaid |
+| `src/render.rs` | Lay out Markdown into rows of styled cells for a column width. This file decides the look. |
+| `src/font.rs` | The two-row block letters of a short H1 |
+| `src/syntax.rs` | Code block colors (lexers compiled from WebAssembly) |
+| `src/viewer.rs` | Column position, footer, keys, scrolling (shared by all formats) |
+
+When leaf changes, diff these files between the tracked commit and the new
+one, port the change, then update the commit above.
+
+## Architecture
+
+- `lua/leaf/`: the port of leaf's layout and viewer logic, in Lua. Keep the
+  structure and names of `render.rs` so that a diff against upstream maps to
+  a diff here.
+- `core/`: a small Rust library that Lua loads with LuaJIT FFI. It holds only
+  the engines that leaf takes from other crates or generated code, so the
+  results are the same: pulldown-cmark (the parser), htmd (HTML to Markdown),
+  the Highlights lexers from `syntax.rs`, and unicode-width. Use the same
+  crate versions as leaf's `Cargo.lock`. Do not put leaf's layout logic here.
+- `test/`: the libghostty harness and the cases.
+
+## Testing
+
+`test/snap.c` runs a program in a PTY, sends its output to libghostty-vt
+(`nixpkgs#libghostty-vt`), answers the terminal queries, and prints every
+cell with its resolved colors. A case runs `leaf <file>` and
+`nvim -c Leaf <file>` at the same size and compares the two screens.
+
+## Plan
+
+### Phase 1: text layout
+
+- Port `render.rs` and the parts of `viewer.rs` that place the page (column
+  position, footer). Write the rows into a read-only buffer. Colors use
+  extmarks.
+- `:Leaf` opens the current window as the reader. Re-render when the window
+  width changes and when the source file is written.
+- Many cases: headings, lists, quotes, alerts, code, tables, footnotes,
+  definition lists, links, HTML blocks, wide characters, narrow and wide
+  windows, scrolling.
+
+### Phase 2: math, Mermaid and images
+
+- Use leaf's own renderers (ratex, Pele, resvg) in `core/`, so the images are
+  the same pixels as leaf.
+- Draw them with the Kitty graphics protocol (Unicode placeholders). Copy the
+  minimum from image.nvim if it helps; do not depend on it.
+- Image rendering must be optional: a setup option turns it off. With it
+  off, the page is laid out the way leaf lays it out without graphics.
+
+### Phase 3: reader keys (optional, one at a time)
+
+Find, bookmarks, reload on change. Persistent highlights, `@` ask agent and
+read aloud are separate projects. Add one only when it is needed.
+
+Port each key to a Neovim-friendly bind instead of copying leaf's key. For
+example, use `/` and `n` for find and normal Neovim motions for scrolling,
+not leaf's own keys where they conflict with Neovim habits.
+
+### Later stage: editing (only when the user asks for it)
+
+The rendered buffer is read-only for now. Editing in the rendered view is a
+possible later stage. Do not start it until the user asks for it.
+
+## Out of scope
+
+- Reader fonts. leaf paints text as Kitty graphics in another font. Neovim can
+  only use the terminal font.
+- Every format that is not Markdown.
