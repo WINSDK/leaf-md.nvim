@@ -1,0 +1,22 @@
+[package]
+name = "leafcore"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# Same versions as leaf's Cargo.lock, so parsing, conversion and widths match.
+[dependencies]
+pulldown-cmark = { version = "=0.13.4", default-features = false }
+htmd = "=0.5.6"
+unicode-width = "=0.2.2"
+unicode-ident = "=1.0.27"
+serde_json = "1"
+
+[build-dependencies]
+wasm2rs = { version = "=0.7.0", default-features = false }
+
+[profile.release]
+panic = "unwind"
