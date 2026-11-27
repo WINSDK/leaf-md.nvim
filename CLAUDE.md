@@ -52,7 +52,31 @@ one, port the change, then update the commit above.
   crate versions as leaf's `Cargo.lock`. Do not put leaf's layout logic here.
 - `test/`: the libghostty harness and the cases.
 
+## Build and install
+
+```sh
+cd core && nix-shell -p cargo rustc --run 'cargo build --release'
+```
+
+`core/Cargo.lock` started as a copy of leaf's, so every shared crate keeps
+leaf's version. lazy.nvim:
+
+```lua
+{ dir = "~/Projects/leaf-md.nvim", build = "cd core && cargo build --release", cmd = "Leaf" }
+```
+
 ## Testing
+
+```sh
+# once: the harness, and leaf itself to compare against
+test/build.sh
+nix build path:./upstream#leaf -o .leaf-result
+test/run.sh            # every case, every size, every key case
+test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
+```
+
+Snapshots and diffs go to `test/out/`. libghostty-vt does not answer OSC
+10/11/12/4 color queries, so `snap.c` answers them as Ghostty does.
 
 `test/snap.c` runs a program in a PTY, sends its output to libghostty-vt
 (`nixpkgs#libghostty-vt`), answers the terminal queries, and prints every

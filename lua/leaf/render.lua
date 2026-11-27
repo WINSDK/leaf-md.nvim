@@ -445,9 +445,8 @@ parse_with_offsets = function(markdown, read_html, link_urls)
         end
       elseif name == "Item" then
         b:flush_paragraph()
-        local frame = b.stack[#b.stack]
+        local frame = table.remove(b.stack)
         if frame and frame.kind == "Item" then
-          table.remove(b.stack)
           local list = b.stack[#b.stack]
           if list and list.kind == "List" then
             list.items[#list.items + 1] = frame.item
@@ -1170,10 +1169,13 @@ end
 
 function Ctx:list(start, items, tight, x, width)
   local markers = {}
-  local marker_width = 1
+  local marker_width = 0
   for i = 1, #items do
     markers[i] = start and (string.format("%d", start + i - 1) .. ".") or "-"
-    marker_width = math.max(i == 1 and 0 or marker_width, #util.chars(markers[i]))
+    marker_width = math.max(marker_width, #util.chars(markers[i]))
+  end
+  if #items == 0 then
+    marker_width = 1
   end
   for i, item in ipairs(items) do
     if i > 1 and not tight then

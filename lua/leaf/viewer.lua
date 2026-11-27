@@ -107,7 +107,18 @@ local function draw_row(row, left, right, width)
   return table.concat(parts), marks
 end
 
+--- The file's bytes as leaf reads them, or the buffer's text while it has
+--- unsaved changes.
 local function source_text(state)
+  local path = vim.api.nvim_buf_get_name(state.source)
+  if not vim.bo[state.source].modified and path ~= "" then
+    local file = io.open(path, "rb")
+    if file then
+      local bytes = file:read("*a")
+      file:close()
+      return bytes
+    end
+  end
   local lines = vim.api.nvim_buf_get_lines(state.source, 0, -1, false)
   local text = table.concat(lines, "\n")
   if vim.bo[state.source].eol and #lines > 0 then
@@ -133,7 +144,8 @@ local function draw_footer(state)
   local width = state.screen_width
   local text = footer_text(state, vim.fn.line("w0", state.win))
   local w = vim.fn.strdisplaywidth(text)
-  local pad = math.floor(math.max(width - w, 0) / 2)
+  -- ratatui's Alignment::Center halves each width on its own.
+  local pad = math.max(math.floor(width / 2) - math.floor(w / 2), 0)
   local line = string.rep(" ", pad) .. text
   vim.bo[state.footer_buf].modifiable = true
   vim.api.nvim_buf_set_lines(state.footer_buf, 0, -1, false, { "", line, "" })
@@ -163,6 +175,37 @@ local function place_footer(state)
   end
 end
 
+--- viewer.rs `first_text_anchor`: the first page-text offset drawn from row `top`.
+local function first_anchor(laid, top)
+  for r = top + 1, #laid.rows do
+    for _, seg in ipairs(laid.rows[r].segs) do
+      if seg.offset then
+        return seg.offset
+      end
+    end
+  end
+  return #laid.text
+end
+
+--- viewer.rs `scroll_to_anchor`: the offset that puts `anchor` at the top.
+local function anchor_offset(laid, anchor, offset)
+  local row = #laid.rows
+  for r, line in ipairs(laid.rows) do
+    local holds = false
+    for _, seg in ipairs(line.segs) do
+      if seg.offset and seg.offset + #util.chars(seg.text) > anchor then
+        holds = true
+        break
+      end
+    end
+    if holds then
+      row = r - 1
+      break
+    end
+  end
+  return row + (row == 0 and math.min(offset, PREFIX) or PREFIX)
+end
+
 --- Lays the page out for the window's size and writes it to the buffer.
 function M.draw(state)
   if not vim.api.nvim_win_is_valid(state.win) then
@@ -172,8 +215,18 @@ function M.draw(state)
   local height = vim.api.nvim_win_get_height(state.win)
   state.screen_width, state.screen_height = width, height
   local room = math.max(width - 4, 0)
-  local column = math.max(math.min(M.config.max_width, room), 1)
+  local wanted = state.reading_width or M.config.max_width
+  local column = math.max(wanted == "fit" and room or math.min(wanted, room), 1)
+  state.column = column
   local left = math.floor((width - column) / 2)
+
+  -- A new width keeps the text read at the top, as viewer.rs `hold_anchor` does.
+  local anchor, old_offset
+  if state.laid and column ~= state.laid_width and vim.api.nvim_win_is_valid(state.win) then
+    old_offset = vim.fn.line("w0", state.win) - 1
+    anchor = first_anchor(state.laid, math.max(old_offset - PREFIX, 0))
+  end
+  state.laid_width = column
 
   local markdown = document.from_bytes(source_text(state))
   local laid = render.layout(markdown, column, {
@@ -217,6 +270,12 @@ function M.draw(state)
     vim.api.nvim_buf_set_extmark(buf, ns, PREFIX + 1, #line - 10, { end_col = #line, hl_group = "LeafDim" })
   end
   place_footer(state)
+  if anchor then
+    local offset = math.min(anchor_offset(laid, anchor, old_offset), state.height - 1)
+    vim.api.nvim_win_call(state.win, function()
+      vim.fn.winrestview({ topline = offset + 1, lnum = offset + 1 })
+    end)
+  end
   M.clamp(state)
   draw_footer(state)
 end
@@ -258,12 +317,32 @@ local function set_window_options(win)
   wo.winhighlight = "Normal:LeafNormal,EndOfBuffer:LeafNormal,NormalNC:LeafNormal"
 end
 
+local function view_height(state)
+  return math.max(state.screen_height - FOOTER_ROWS, 1)
+end
+
+--- viewer.rs `scroll_by` in scroll mode, then `clamp_end`.
 local function scroll(state, delta)
-  local view = vim.fn.winsaveview()
-  local maxtop = math.max(state.height - math.max(state.screen_height - FOOTER_ROWS, 1), 0) + 1
-  local top = math.max(1, math.min(view.topline + delta, maxtop))
-  vim.fn.winrestview({ topline = top, lnum = top })
+  local top = vim.fn.line("w0", state.win)
+  local max_top = math.max(state.height - view_height(state), 0) + 1
+  top = math.max(1, math.min(top + delta, max_top))
+  vim.api.nvim_win_call(state.win, function()
+    vim.fn.winrestview({ topline = top, lnum = top })
+  end)
   draw_footer(state)
+end
+
+--- viewer.rs `screen_step`.
+local function screen_step(state)
+  return math.max(view_height(state) - 2, 1)
+end
+
+local MIN_WIDTH = 20
+local WIDTH_STEP = 8
+
+local function set_width(state, columns)
+  state.reading_width = columns
+  M.draw(state)
 end
 
 local function set_keys(state)
@@ -271,35 +350,55 @@ local function set_keys(state)
   local function map(lhs, fn)
     vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true, silent = true })
   end
-  map("j", function()
-    scroll(state, vim.v.count1)
-  end)
-  map("k", function()
-    scroll(state, -vim.v.count1)
-  end)
-  map("<Down>", function()
-    scroll(state, vim.v.count1)
-  end)
-  map("<Up>", function()
-    scroll(state, -vim.v.count1)
-  end)
-  map("<C-e>", function()
-    scroll(state, vim.v.count1)
-  end)
-  map("<C-y>", function()
-    scroll(state, -vim.v.count1)
-  end)
-  map("<C-d>", function()
-    scroll(state, math.floor((state.screen_height - FOOTER_ROWS) / 2))
-  end)
-  map("<C-u>", function()
-    scroll(state, -math.floor((state.screen_height - FOOTER_ROWS) / 2))
-  end)
+  local function by(rows)
+    return function()
+      scroll(state, rows() * vim.v.count1)
+    end
+  end
+  local one = function()
+    return 1
+  end
+  local half = function()
+    return math.floor(screen_step(state) / 2)
+  end
+  local screen = function()
+    return screen_step(state)
+  end
+  for _, lhs in ipairs({ "j", "<Down>", "<C-e>", "<C-n>" }) do
+    map(lhs, by(one))
+  end
+  for _, lhs in ipairs({ "k", "<Up>", "<C-y>", "<C-p>" }) do
+    map(lhs, by(function()
+      return -1
+    end))
+  end
+  map("<C-d>", by(half))
+  map("<C-u>", by(function()
+    return -half()
+  end))
+  for _, lhs in ipairs({ "<C-f>", "<Space>", "<PageDown>" }) do
+    map(lhs, by(screen))
+  end
+  for _, lhs in ipairs({ "<C-b>", "<PageUp>" }) do
+    map(lhs, by(function()
+      return -screen()
+    end))
+  end
   map("gg", function()
     scroll(state, -math.huge)
   end)
   map("G", function()
     scroll(state, math.huge)
+  end)
+  -- The reading column, as leaf's `<`, `>` and `=`.
+  map("<", function()
+    set_width(state, math.max(math.max(state.column - WIDTH_STEP, 0), MIN_WIDTH))
+  end)
+  map(">", function()
+    set_width(state, state.column + WIDTH_STEP)
+  end)
+  map("=", function()
+    set_width(state, state.reading_width == "fit" and M.config.max_width or "fit")
   end)
   map("q", function()
     M.close(state)
