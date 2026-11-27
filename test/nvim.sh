@@ -1,0 +1,6 @@
+#!/bin/sh
+# Opens a file in Neovim with only this plugin, as `:Leaf` shows it.
+root=$(cd "$(dirname "$0")/.." && pwd)
+exec nvim --clean --cmd "set rtp^=$root" \
+  -c 'set cmdheight=0 laststatus=0 noruler noshowmode shortmess+=FIW' \
+  -c "runtime plugin/leaf.lua" -c Leaf "$@"
