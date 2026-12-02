@@ -35,7 +35,9 @@ The Markdown path in leaf:
 | `src/render.rs` | Lay out Markdown into rows of styled cells for a column width. This file decides the look. |
 | `src/font.rs` | The two-row block letters of a short H1 |
 | `src/syntax.rs` | Code block colors (lexers compiled from WebAssembly) |
-| `src/viewer.rs` | Column position, footer, keys, scrolling (shared by all formats) |
+| `src/viewer.rs` | Column position, footer, keys, scrolling, selection, links, figures (shared by all formats) |
+| `src/follow.rs` | Where a clicked link leads |
+| `src/math.rs`, `src/mermaid.rs`, `src/scale.rs`, `src/kitty.rs` | Equation and diagram pixels, scaling, Kitty uploads and placements |
 
 When leaf changes, diff these files between the tracked commit and the new
 one, port the change, then update the commit above.
@@ -45,11 +47,13 @@ one, port the change, then update the commit above.
 - `lua/leaf/`: the port of leaf's layout and viewer logic, in Lua. Keep the
   structure and names of `render.rs` so that a diff against upstream maps to
   a diff here.
-- `core/`: a small Rust library that Lua loads with LuaJIT FFI. It holds only
-  the engines that leaf takes from other crates or generated code, so the
-  results are the same: pulldown-cmark (the parser), htmd (HTML to Markdown),
-  the Highlights lexers from `syntax.rs`, and unicode-width. Use the same
-  crate versions as leaf's `Cargo.lock`. Do not put leaf's layout logic here.
+- `core/`: a Rust library that Lua loads with LuaJIT FFI. It holds what must
+  give the same bytes as leaf: pulldown-cmark (the parser), htmd (HTML to
+  Markdown), the Highlights lexers (`syntax.rs`), unicode-width, and the pixel
+  pipeline copied from leaf (`figures.rs`, `mermaid.rs`, `scale.rs`: image
+  decoding, ratex math, Pele diagrams, resvg, crops and Kitty encoding). Use
+  the same crate versions as leaf's `Cargo.lock`. Do not put leaf's layout
+  logic here.
 - `test/`: the libghostty harness and the cases.
 
 ## Build and install
@@ -75,17 +79,38 @@ test/run.sh            # every case, every size, every key case
 test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
 
-Snapshots and diffs go to `test/out/`. libghostty-vt does not answer OSC
-10/11/12/4 color queries, so `snap.c` answers them as Ghostty does.
+Snapshots and diffs go to `test/out/`. A snapshot holds every cell, the
+cursor's visibility, and every Kitty image placement with a hash of its
+pixels. Where libghostty-vt differs from Ghostty, `snap.c` acts as Ghostty
+does: it answers OSC 10/11/12/4 color queries, and it inflates `o=z` image
+uploads itself because libghostty-vt's inflate crashes on them.
+
+Keys in a case use `\e`, `\r` and `\xNN`; `\,` waits for the screen to
+settle, which mouse drags need (Neovim reports one mouse position per
+batch). Mouse events are SGR: `\e[<0;X;YM` press, `\e[<32;X;YM` drag,
+`\e[<0;X;Ym` release. Neovim runs with Normal cleared, so both sides use the
+terminal's colors. `run.sh` serves `cases/images/` on port 8765 for remote
+images and puts node on PATH for Mermaid.
 
 `test/snap.c` runs a program in a PTY, sends its output to libghostty-vt
 (`nixpkgs#libghostty-vt`), answers the terminal queries, and prints every
 cell with its resolved colors. A case runs `leaf <file>` and
 `nvim -c Leaf <file>` at the same size and compares the two screens.
 
+## Where leaf and the plugin differ on purpose
+
+- The reader uses your Neovim Normal colors; leaf uses the terminal's.
+- Splitting a reader (`:split`, `:vsplit`) gives the new window its own reader.
+- Hovering a link (not in leaf) shows it bold, underlined and cyan, puts its
+  destination in the footer, and asks Ghostty for a hand pointer (OSC 22).
+- Neovim has no option to hide the cursor, so the reader sends `CSI ?25l`
+  while it has focus.
+- Keys are Neovim's where leaf's would conflict: `<C-f>`/`<C-b>`, `gg`, counts,
+  Visual mode `y` to copy, `<C-o>` as well as `H` for link history.
+
 ## Plan
 
-### Phase 1: text layout
+### Phase 1: text layout (done)
 
 - Port `render.rs` and the parts of `viewer.rs` that place the page (column
   position, footer). Write the rows into a read-only buffer. Colors use
@@ -96,14 +121,14 @@ cell with its resolved colors. A case runs `leaf <file>` and
   definition lists, links, HTML blocks, wide characters, narrow and wide
   windows, scrolling.
 
-### Phase 2: math, Mermaid and images
+### Phase 2: math, Mermaid and images (done)
 
-- Use leaf's own renderers (ratex, Pele, resvg) in `core/`, so the images are
-  the same pixels as leaf.
-- Draw them with the Kitty graphics protocol (Unicode placeholders). Copy the
-  minimum from image.nvim if it helps; do not depend on it.
-- Image rendering must be optional: a setup option turns it off. With it
-  off, the page is laid out the way leaf lays it out without graphics.
+- leaf's own renderers (ratex, Pele, resvg) in `core/`, so the images are the
+  same pixels as leaf.
+- Drawn with Kitty direct placements, as leaf's `kitty.rs` draws them, not
+  Unicode placeholders: placeholders would put characters in the cells.
+- `setup({ images = false })` turns images off: math shows its TeX and
+  pictures are left out, as when leaf can't draw them.
 
 ### Phase 3: reader keys (optional, one at a time)
 
