@@ -11,10 +11,13 @@ use pulldown_cmark::{
 };
 use serde_json::{Value, json};
 
+mod figures;
+mod mermaid;
+mod scale;
 mod syntax;
 
 /// render.rs `MARKDOWN`.
-const MARKDOWN: Options = Options::ENABLE_TABLES
+pub(crate) const MARKDOWN: Options = Options::ENABLE_TABLES
     .union(Options::ENABLE_STRIKETHROUGH)
     .union(Options::ENABLE_TASKLISTS)
     .union(Options::ENABLE_FOOTNOTES)
@@ -223,4 +226,88 @@ pub unsafe extern "C" fn leaf_upper(c: u32, count: *mut u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn leaf_is_whitespace(c: u32) -> bool {
     char::from_u32(c).is_some_and(char::is_whitespace)
+}
+
+// Documents with images, by handle.
+thread_local! {
+    static DOCS: std::cell::RefCell<std::collections::HashMap<u32, figures::Document>> =
+        std::cell::RefCell::default();
+    static NEXT: std::cell::Cell<u32> = const { std::cell::Cell::new(1) };
+}
+
+/// Opens a document's images: Markdown after `math::normalize`, the folder
+/// its relative images start from, and whether to draw Mermaid diagrams.
+/// Returns a handle; `leaf_doc_markdown` gives the Markdown to lay out.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn leaf_doc_open(
+    ptr: *const u8,
+    len: usize,
+    dir: *const u8,
+    dir_len: usize,
+    diagrams: bool,
+) -> u32 {
+    let markdown = unsafe { text(ptr, len) };
+    let dir = std::path::Path::new(unsafe { text(dir, dir_len) });
+    let doc = figures::Document::new(markdown, dir, diagrams);
+    let id = NEXT.get();
+    NEXT.set(id + 1);
+    DOCS.with_borrow_mut(|docs| docs.insert(id, doc));
+    id
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn leaf_doc_close(id: u32) {
+    DOCS.with_borrow_mut(|docs| docs.remove(&id));
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn leaf_doc_markdown(id: u32) -> *mut c_char {
+    DOCS.with_borrow(|docs| give(docs.get(&id).map(|d| d.markdown.clone()).unwrap_or_default()))
+}
+
+/// `[width, height]` in pixels of the image `href` names, or `null`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn leaf_image_size(id: u32, href: *const u8, len: usize) -> *mut c_char {
+    let href = unsafe { text(href, len) };
+    DOCS.with_borrow(|docs| {
+        let size = docs.get(&id).and_then(|doc| doc.image_size(href));
+        give(serde_json::to_string(&size).unwrap_or_default())
+    })
+}
+
+/// The upload for part of a figure, as viewer.rs `draw_figures` makes it:
+/// `{"width", "height", "cols", "rows", "data"}` with `data` the zlib RGBA
+/// in base64, or `null`. `args` is JSON: `[href, figure_cols, figure_rows,
+/// from, to, left, cols, cell_width, cell_height, ink, paper]`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn leaf_figure(id: u32, args: *const u8, len: usize) -> *mut c_char {
+    type Args = (String, u16, u16, u16, u16, u16, u16, u16, u16, [u8; 3], [u8; 3]);
+    let Ok((href, fc, fr, from, to, left, cols, cw, ch, ink, paper)) =
+        serde_json::from_str::<Args>(unsafe { text(args, len) })
+    else {
+        return give("null".into());
+    };
+    DOCS.with_borrow(|docs| {
+        let out = docs
+            .get(&id)
+            .and_then(|doc| doc.figure(&href, fc, fr, from, to, left, cols, (cw, ch), ink, paper))
+            .and_then(|(pixels, cols, rows)| {
+                Some(json!({
+                    "width": pixels.width(),
+                    "height": pixels.height(),
+                    "cols": cols,
+                    "rows": rows,
+                    "data": figures::encode(&pixels)?,
+                }))
+            });
+        give(out.map_or_else(|| "null".into(), |v| v.to_string()))
+    })
+}
+
+/// A downloaded image's bytes, or NULL when the download failed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn leaf_remote(url: *const u8, url_len: usize, bytes: *const u8, len: usize) {
+    let url = unsafe { text(url, url_len) };
+    let bytes = (!bytes.is_null()).then(|| unsafe { std::slice::from_raw_parts(bytes, len) });
+    figures::received(url, bytes);
 }
