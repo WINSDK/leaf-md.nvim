@@ -1,6 +1,9 @@
 -- The reader window: the page laid out by render.lua, placed the way leaf
 -- src/viewer.rs `draw` places it, with leaf's footer.
 local document = require("leaf.document")
+local core = require("leaf.core")
+local follow = require("leaf.follow")
+local images = require("leaf.images")
 local render = require("leaf.render")
 local S = require("leaf.style")
 local theme = require("leaf.theme")
@@ -15,30 +18,40 @@ local PREFIX = 1
 
 M.config = {
   max_width = DEFAULT_MAX_WIDTH,
+  -- Math, Mermaid diagrams and pictures, drawn with Kitty graphics. Off, math
+  -- shows its TeX and pictures are left out, as when leaf can't draw them.
+  images = true,
 }
 
+-- viewer.rs `FALLBACK_INK` and `FALLBACK_PAPER`.
+local FALLBACK_INK = { 220, 220, 220 }
+local FALLBACK_PAPER = { 30, 30, 30 }
+
 local ns = vim.api.nvim_create_namespace("leaf")
-local groups = {}
+local groups, styles = {}, {}
+-- Defined with the figures, below `draw`, which calls them.
+local draw_figures, redraw_figures, clear_figures
 
 local function hl_group(style)
   local key = S.key(style)
-  if groups[key] then
-    return groups[key]
+  if not groups[key] then
+    groups[key] = "LeafStyle" .. vim.tbl_count(groups)
+    styles[key] = style
   end
-  local name = "LeafStyle" .. vim.tbl_count(groups)
-  groups[key] = name
-  return name
+  return groups[key]
 end
 
---- (Re)defines every style's group, after the palette is known.
+--- (Re)defines every style's group, once the palette is known.
 local function define_groups()
   for key, name in pairs(groups) do
-    local fg, add = key:match("^([^/]*)/[^/]*/(%d+)$")
-    local style = { fg = fg ~= "" and fg or nil, add = tonumber(add), sub = 0 }
-    local gui, cterm = theme.resolve(style.fg)
+    local style = styles[key]
+    local fg, ctermfg = theme.resolve(style.fg)
+    local bg, ctermbg = theme.resolve(style.bg)
     vim.api.nvim_set_hl(0, name, {
-      fg = gui,
-      ctermfg = cterm,
+      fg = fg,
+      ctermfg = ctermfg,
+      bg = bg,
+      ctermbg = ctermbg,
       bold = S.has(style, S.BOLD) or nil,
       italic = S.has(style, S.ITALIC) or nil,
       underline = S.has(style, S.UNDERLINED) or nil,
@@ -47,38 +60,37 @@ local function define_groups()
       reverse = S.has(style, S.REVERSED) or nil,
     })
   end
-  -- leaf leaves cells in the terminal's own colors; Neovim fills them with
-  -- the colorscheme's, so the reader takes the terminal's.
-  vim.api.nvim_set_hl(0, "LeafNormal", {
-    fg = theme.foreground and theme.hex(theme.foreground) or "NONE",
-    bg = theme.background and theme.hex(theme.background) or "NONE",
-  })
-  vim.api.nvim_set_hl(0, "LeafDim", (function()
-    local gui, cterm = theme.resolve(render.DIM)
-    return { fg = gui, ctermfg = cterm }
-  end)())
+  local fg, ctermfg = theme.resolve(render.DIM)
+  vim.api.nvim_set_hl(0, "LeafDim", { fg = fg, ctermfg = ctermfg })
+  -- The reader draws its own selection, the way leaf marks it.
+  vim.api.nvim_set_hl(0, "LeafNoVisual", {})
 end
 
---- One screen row of cells from a laid row, as viewer.rs `draw_row` sets
---- them: each character in its cell, cut at the column's right edge.
+--- viewer.rs `SELECTION`: selected text sits on color 8 in the text color.
+local SELECTION = "i8"
+--- Not in leaf: a link under the mouse, in the cyan leaf's colorful links use.
+local HOVER = "i14"
+
+--- One screen row from a laid row, as viewer.rs `draw_row` sets it: each
+--- character in its cell, cut at the column's right edge. Returns the line
+--- and its drawn cells: byte range, style and page-text offset.
 local function draw_row(row, left, right, width)
   local cells = {}
   for _, seg in ipairs(row.segs) do
     local x = left + seg.x
-    for _, ch in ipairs(util.chars(seg.text)) do
+    for n, ch in ipairs(util.chars(seg.text)) do
       if x >= right then
         break
       end
       local w = render.char_width(ch)
-      cells[x] = { ch, seg.style }
+      cells[x] = { ch = ch, style = seg.style, offset = seg.offset and seg.offset + n - 1 }
       for k = 1, w - 1 do
         cells[x + k] = false
       end
       x = x + (w > 0 and w or 0)
     end
   end
-  -- Cells to a string, and highlight ranges by byte.
-  local parts, marks = {}, {}
+  local parts, drawn = {}, {}
   local byte = 0
   local last = -1
   for x in pairs(cells) do
@@ -87,24 +99,59 @@ local function draw_row(row, left, right, width)
   for x = 0, math.min(last, width - 1) do
     local cell = cells[x]
     if cell then
-      local ch, style = cell[1], cell[2]
-      if not S.eq(style, S.DEFAULT) then
-        local prev = marks[#marks]
-        local group = hl_group(style)
-        if prev and prev[2] == byte and prev[3] == group then
-          prev[2] = byte + #ch
-        else
-          marks[#marks + 1] = { byte, byte + #ch, group }
-        end
-      end
-      parts[#parts + 1] = ch
-      byte = byte + #ch
+      drawn[#drawn + 1] = { from = byte, to = byte + #cell.ch, style = cell.style, offset = cell.offset }
+      parts[#parts + 1] = cell.ch
+      byte = byte + #cell.ch
     elseif cell == nil then
       parts[#parts + 1] = " "
       byte = byte + 1
     end
   end
-  return table.concat(parts), marks
+  return table.concat(parts), drawn
+end
+
+--- The page's highlights: each cell's style, selected cells marked as
+--- viewer.rs `Marks::style` marks them.
+local function apply_marks(state)
+  local buf = state.buf
+  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+  local from, to = M.selection_range(state)
+  for lnum, drawn in pairs(state.cells) do
+    local run
+    local function flush()
+      if run then
+        vim.api.nvim_buf_set_extmark(buf, ns, lnum - 1, run.from, { end_col = run.to, hl_group = run.group })
+        run = nil
+      end
+    end
+    for _, cell in ipairs(drawn) do
+      local style = cell.style
+      if from and cell.offset and cell.offset >= from and cell.offset < to then
+        style = { bg = SELECTION, add = style.add, sub = style.sub }
+      end
+      local hover = state.hover
+      if hover and cell.offset and cell.offset >= hover[1] and cell.offset < hover[2] then
+        style = S.add(S.fg(style, HOVER), S.BOLD + S.UNDERLINED)
+      end
+      if S.eq(style, S.DEFAULT) then
+        flush()
+      else
+        local group = hl_group(style)
+        if run and run.to == cell.from and run.group == group then
+          run.to = cell.to
+        else
+          flush()
+          run = { from = cell.from, to = cell.to, group = group }
+        end
+      end
+    end
+    flush()
+  end
+  if state.blank_line then
+    local line = state.blank_line
+    vim.api.nvim_buf_set_extmark(buf, ns, PREFIX + 1, #line - 10, { end_col = #line, hl_group = "LeafDim" })
+  end
+  define_groups()
 end
 
 --- The file's bytes as leaf reads them, or the buffer's text while it has
@@ -143,6 +190,11 @@ local function draw_footer(state)
   end
   local width = state.screen_width
   local text = footer_text(state, vim.fn.line("w0", state.win))
+  if state.notice then
+    text = text .. " · " .. state.notice
+  elseif state.hover then
+    text = text .. " · " .. (state.hover[3].kind == "Note" and "[[" .. state.hover[3].dest .. "]]" or state.hover[3].dest)
+  end
   local w = vim.fn.strdisplaywidth(text)
   -- ratatui's Alignment::Center halves each width on its own.
   local pad = math.max(math.floor(width / 2) - math.floor(w / 2), 0)
@@ -171,7 +223,8 @@ local function place_footer(state)
   else
     cfg.noautocmd = true
     state.footer_win = vim.api.nvim_open_win(state.footer_buf, false, cfg)
-    vim.wo[state.footer_win].winhighlight = "Normal:LeafNormal,NormalFloat:LeafNormal"
+    vim.wo[state.footer_win].winhighlight = "NormalFloat:Normal"
+    vim.wo[state.footer_win].wrap = false
   end
 end
 
@@ -207,7 +260,8 @@ local function anchor_offset(laid, anchor, offset)
 end
 
 --- Lays the page out for the window's size and writes it to the buffer.
-function M.draw(state)
+--- `hold` keeps the text read at the top, as leaf does when images arrive.
+function M.draw(state, hold)
   if not vim.api.nvim_win_is_valid(state.win) then
     return
   end
@@ -222,27 +276,47 @@ function M.draw(state)
 
   -- A new width keeps the text read at the top, as viewer.rs `hold_anchor` does.
   local anchor, old_offset
-  if state.laid and column ~= state.laid_width and vim.api.nvim_win_is_valid(state.win) then
+  if state.laid and (hold or column ~= state.laid_width) and vim.api.nvim_win_is_valid(state.win) then
     old_offset = vim.fn.line("w0", state.win) - 1
     anchor = first_anchor(state.laid, math.max(old_offset - PREFIX, 0))
   end
   state.laid_width = column
 
   local markdown = document.from_bytes(source_text(state))
+  local image_sizes
+  if state.doc then
+    core.doc_close(state.doc)
+    state.doc = nil
+  end
+  if M.config.images then
+    local path = vim.api.nvim_buf_get_name(state.source)
+    local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
+    state.doc, markdown = core.doc_open(markdown, dir, true)
+    local doc = state.doc
+    image_sizes = function(href)
+      local size = core.image_size(doc, href)
+      return size and { pixels = size } or nil
+    end
+  end
   local laid = render.layout(markdown, column, {
     colors = render.uniform(theme.heading_color()),
+    image_sizes = image_sizes,
+    cell = theme.cell,
   })
   state.laid = laid
 
-  local lines, all_marks = {}, {}
+  state.left = left
+  local lines, cells = {}, {}
   for _ = 1, PREFIX do
     lines[#lines + 1] = ""
   end
   for _, row in ipairs(laid.rows) do
-    local line, marks = draw_row(row, left, left + column, width)
+    local line, drawn = draw_row(row, left, left + column, width)
     lines[#lines + 1] = line
-    all_marks[#lines] = marks
+    cells[#lines] = drawn
   end
+  state.cells = cells
+  state.blank_line = nil
   local blank = markdown == ""
   state.height = PREFIX + math.max(#laid.rows, blank and 3 or 0)
   if blank then
@@ -251,24 +325,15 @@ function M.draw(state)
     end
     local label = "blank page"
     lines[PREFIX + 2] = string.rep(" ", left + math.floor(math.max(column - 10, 0) / 2)) .. label
+    state.blank_line = lines[PREFIX + 2]
   end
 
-  define_groups()
   local buf = state.buf
   vim.bo[buf].modifiable = true
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   vim.bo[buf].modifiable = false
   vim.bo[buf].modified = false
-  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  for lnum, marks in pairs(all_marks) do
-    for _, m in ipairs(marks) do
-      vim.api.nvim_buf_set_extmark(buf, ns, lnum - 1, m[1], { end_col = m[2], hl_group = m[3] })
-    end
-  end
-  if blank then
-    local line = lines[PREFIX + 2]
-    vim.api.nvim_buf_set_extmark(buf, ns, PREFIX + 1, #line - 10, { end_col = #line, hl_group = "LeafDim" })
-  end
+  apply_marks(state)
   place_footer(state)
   if anchor then
     local offset = math.min(anchor_offset(laid, anchor, old_offset), state.height - 1)
@@ -278,6 +343,122 @@ function M.draw(state)
   end
   M.clamp(state)
   draw_footer(state)
+  -- A new layout draws every figure again.
+  clear_figures(state)
+  redraw_figures(state)
+end
+
+-- Downloads by URL: "loading", then "done". Shared, as leaf's are per run.
+local remote = {}
+
+--- viewer.rs `render_figure` for a web image: download it, then lay the
+--- page out again at its size, keeping the text read at the top.
+local function fetch(state, url)
+  remote[url] = "loading"
+  vim.system(
+    { "curl", "-sfL", "--max-filesize", tostring(64 * 1024 * 1024), "-A", "Mozilla/5.0 (leaf reader)", url },
+    { text = false },
+    function(out)
+      vim.schedule(function()
+        core.remote(url, out.code == 0 and out.stdout or nil)
+        remote[url] = "done"
+        if vim.api.nvim_buf_is_valid(state.buf) then
+          M.draw(state, true)
+        end
+      end)
+    end
+  )
+end
+
+--- viewer.rs `draw_figures`: the figures on screen, uploaded once and
+--- placed over their cells.
+draw_figures = function(state)
+  if not (state.doc and vim.api.nvim_win_is_valid(state.win)) then
+    return
+  end
+  local cell = theme.cell or { 8, 16 }
+  local ink = theme.foreground or FALLBACK_INK
+  local paper = theme.background or FALLBACK_PAPER
+  local top_line = vim.fn.line("w0", state.win)
+  local view = math.max(state.screen_height - FOOTER_ROWS, 1)
+  local win_top, win_left = unpack(vim.fn.win_screenpos(state.win))
+  local wanted, used = {}, {}
+  for _, figure in ipairs(state.laid.figures) do
+    local top = PREFIX + figure.top
+    local first_y, last_y
+    for y = 0, view - 1 do
+      local row = top_line - 1 + y
+      if row < state.height and row >= top and row < top + figure.rows then
+        first_y = first_y or y
+        last_y = y
+      end
+    end
+    local cols = math.min(figure.cols, math.max(state.column - figure.x, 0))
+    if first_y and cols > 0 then
+      local from = top_line - 1 + first_y - top
+      local to = from + (last_y - first_y + 1)
+      local overflow = figure.cols - cols
+      local left = math.max(0, math.min(math.floor(overflow / 2), overflow))
+      local key = table.concat({ figure.href, figure.cols, from, to, left, cols }, "\0")
+      if figure.href:match("^https?://") and not remote[figure.href] then
+        fetch(state, figure.href)
+      end
+      local image = state.uploads[key]
+      if image == nil and remote[figure.href] ~= "loading" then
+        local upload = core.figure(state.doc, {
+          figure.href, figure.cols, figure.rows, from, to, left, cols,
+          cell[1], cell[2], ink, paper,
+        })
+        image = upload and images.upload(upload) or false
+        state.uploads[key] = image
+      end
+      if image ~= nil then
+        used[key] = true
+      end
+      if image then
+        local x = state.left + figure.x + math.floor(math.max(cols - image.cols, 0) / 2)
+        local height = math.min(image.rows, to - from)
+        -- A figure cut off at the top sits against the bottom of its visible rows.
+        local y = from > 0 and last_y + 1 - height or first_y
+        wanted[#wanted + 1] = {
+          image = image,
+          x = win_left - 1 + x,
+          y = win_top - 1 + y,
+          width = image.cols,
+          height = height,
+        }
+      end
+    end
+  end
+  images.flush(state.placed, wanted)
+  for key, image in pairs(state.uploads) do
+    if not used[key] then
+      if image then
+        images.free(image)
+      end
+      state.uploads[key] = nil
+    end
+  end
+end
+
+--- Places the figures once Neovim has drawn the text that moved them.
+redraw_figures = function(state)
+  vim.schedule(function()
+    if vim.api.nvim_buf_is_valid(state.buf) then
+      vim.cmd.redraw()
+      draw_figures(state)
+    end
+  end)
+end
+
+clear_figures = function(state)
+  images.flush(state.placed, {})
+  for _, image in pairs(state.uploads) do
+    if image then
+      images.free(image)
+    end
+  end
+  state.uploads = {}
 end
 
 --- viewer.rs keeps the end of the document at the bottom of the view.
@@ -314,7 +495,7 @@ local function set_window_options(win)
   wo.sidescrolloff = 0
   wo.winbar = ""
   wo.fillchars = "eob: "
-  wo.winhighlight = "Normal:LeafNormal,EndOfBuffer:LeafNormal,NormalNC:LeafNormal"
+  wo.winhighlight = "Visual:LeafNoVisual"
 end
 
 local function view_height(state)
@@ -330,6 +511,7 @@ local function scroll(state, delta)
     vim.fn.winrestview({ topline = top, lnum = top })
   end)
   draw_footer(state)
+  redraw_figures(state)
 end
 
 --- viewer.rs `screen_step`.
@@ -344,6 +526,289 @@ local function set_width(state, columns)
   state.reading_width = columns
   M.draw(state)
 end
+
+--- viewer.rs `hit`: the page-text offset at column `col` of the column
+--- (0-based, from the column's left edge) on document row `row`.
+local function hit(state, row, col)
+  local laid = state.laid
+  for i = math.max(row - PREFIX, 0), #laid.rows - 1 do
+    local segs = {}
+    for _, seg in ipairs(laid.rows[i + 1].segs) do
+      if seg.offset then
+        segs[#segs + 1] = seg
+      end
+    end
+    local first, last = segs[1], segs[#segs]
+    if first then
+      -- A row below the one pointed at: its start.
+      if i + PREFIX ~= row or col < first.x then
+        return first.offset
+      end
+      for _, seg in ipairs(segs) do
+        local sx = seg.x
+        for n, ch in ipairs(util.chars(seg.text)) do
+          local w = math.max(render.char_width(ch), 1)
+          if col < sx + w then
+            return seg.offset + n - 1
+          end
+          sx = sx + w
+        end
+      end
+      return last.offset + #util.chars(last.text)
+    end
+  end
+  return #laid.text
+end
+
+--- The selected page-text offsets, `from` up to `to`, or nil.
+function M.selection_range(state)
+  local sel = state.selection
+  if not sel then
+    return nil
+  end
+  if sel.anchor <= sel.head then
+    return sel.anchor, sel.head
+  end
+  return sel.head, sel.anchor
+end
+
+--- viewer.rs `selected_text`.
+local function selected_text(state)
+  local from, to = M.selection_range(state)
+  if not from then
+    return ""
+  end
+  local text = state.laid.text
+  from, to = math.min(from, #text), math.min(to, #text)
+  if from >= to then
+    return ""
+  end
+  return (table.concat(text, "", from + 1, to):gsub("\n+$", ""))
+end
+
+local function set_selection(state, selection)
+  state.selection = selection
+  apply_marks(state)
+end
+
+--- Copies the selection, as leaf does when a drag ends.
+local function copy(state)
+  local text = selected_text(state)
+  if text == "" then
+    set_selection(state, nil)
+    return
+  end
+  vim.fn.setreg('"', text)
+  pcall(vim.fn.setreg, "+", text)
+  local count = #util.chars(text)
+  state.notice = count == 1 and "copied 1 character" or ("copied " .. count .. " characters")
+  draw_footer(state)
+end
+
+--- The document row and column-relative x of a mouse event, as leaf's
+--- `hit` clamps them to the text area; nil past the end of the page.
+local function mouse_cell(state)
+  local pos = vim.fn.getmousepos()
+  local top, left = unpack(vim.fn.win_screenpos(state.win))
+  local y = pos.screenrow - top
+  local x = pos.screencol - left
+  y = math.max(0, math.min(y, view_height(state) - 1))
+  local row = vim.fn.line("w0", state.win) - 1 + y
+  if row >= state.height then
+    return nil
+  end
+  return row, math.max(x - state.left, 0)
+end
+
+--- The link drawn at page-text `offset`, and its span.
+local function link_at(laid, offset)
+  for _, span in ipairs(laid.links) do
+    if offset >= span[1] and offset < span[2] then
+      return span[3], span
+    end
+  end
+end
+
+--- viewer.rs `link_under`: the link drawn in the cell under the mouse.
+local function link_under(state)
+  local pos = vim.fn.getmousepos()
+  local top, left = unpack(vim.fn.win_screenpos(state.win))
+  local y, x = pos.screenrow - top, pos.screencol - left
+  if y < 0 or y >= view_height(state) then
+    return nil
+  end
+  local index = vim.fn.line("w0", state.win) - 1 + y - PREFIX
+  local row = state.laid.rows[index + 1]
+  local col = x - state.left
+  if not row or col < 0 then
+    return nil
+  end
+  for _, seg in ipairs(row.segs) do
+    if seg.offset then
+      local sx = seg.x
+      for n, ch in ipairs(util.chars(seg.text)) do
+        local w = math.max(render.char_width(ch), 1)
+        if col >= sx and col < sx + w then
+          return link_at(state.laid, seg.offset + n - 1)
+        end
+        sx = sx + w
+      end
+    end
+  end
+end
+
+--- viewer.rs `follow_link`: the browser for the web, a new reader for a file.
+local function follow_link(state, link)
+  local kind, target = follow.resolve(link, vim.api.nvim_buf_get_name(state.source))
+  if kind == "web" then
+    local _, err = vim.ui.open(target)
+    state.notice = err and ("couldn't open " .. target .. " (" .. err .. ")") or ("opened " .. target)
+    draw_footer(state)
+  elseif kind == "open" then
+    M.go(state, target, "back")
+  else
+    state.notice = target
+    draw_footer(state)
+  end
+end
+
+local function in_window(state)
+  local pos = vim.fn.getmousepos()
+  return pos.winid == state.win or pos.winid == state.footer_win
+end
+
+local function set_mouse(state)
+  local function map(lhs, fn)
+    vim.keymap.set("n", lhs, function()
+      if not in_window(state) then
+        vim.api.nvim_feedkeys(vim.keycode(lhs), "n", false)
+        return
+      end
+      fn()
+    end, { buffer = state.buf, silent = true })
+  end
+  map("<LeftMouse>", function()
+    local row, col = mouse_cell(state)
+    state.dragging = row ~= nil
+    if row then
+      local at = hit(state, row, col)
+      set_selection(state, { anchor = at, head = at })
+    else
+      set_selection(state, nil)
+    end
+  end)
+  map("<LeftDrag>", function()
+    local row, col = mouse_cell(state)
+    if state.dragging and state.selection and row then
+      set_selection(state, { anchor = state.selection.anchor, head = hit(state, row, col) })
+    end
+  end)
+  -- Not in leaf: a link under the mouse turns bold, and Ghostty shows a
+  -- hand pointer (OSC 22) over it.
+  vim.keymap.set("n", "<MouseMove>", function()
+    local _, span = nil, nil
+    if in_window(state) then
+      _, span = link_under(state)
+    end
+    if span ~= state.hover then
+      state.hover = span
+      apply_marks(state)
+      draw_footer(state)
+      vim.api.nvim_ui_send(span and "\27]22;pointer\27\\" or "\27]22;default\27\\")
+    end
+  end, { buffer = state.buf, silent = true })
+  map("<LeftRelease>", function()
+    if state.dragging then
+      state.dragging = false
+      if selected_text(state) == "" then
+        -- A click, not a drag: follow the link under it.
+        set_selection(state, nil)
+        local link = link_under(state)
+        if link then
+          follow_link(state, link)
+        end
+      else
+        copy(state)
+      end
+    end
+  end)
+end
+
+--- Visual mode selects the same text a drag over it would, ends included.
+local function visual_selection(state)
+  local mode = vim.fn.mode()
+  local a, h = vim.fn.getpos("v"), vim.fn.getpos(".")
+  -- `after` takes the cell past the character, as a drag ending there would.
+  local function at(pos, edge, after)
+    local lnum, byte = pos[2], pos[3]
+    local line = vim.api.nvim_buf_get_lines(state.buf, lnum - 1, lnum, false)[1] or ""
+    if edge == "start" then
+      return hit(state, lnum - 1, 0)
+    elseif edge == "end" then
+      return hit(state, lnum - 1, math.huge)
+    end
+    local x = vim.fn.strdisplaywidth(line:sub(1, byte - 1))
+    if after then
+      local ch = vim.fn.strcharpart(line:sub(byte), 0, 1)
+      x = x + math.max(vim.fn.strdisplaywidth(ch), 1)
+    end
+    return hit(state, lnum - 1, x - state.left)
+  end
+  local first, last = a, h
+  if a[2] > h[2] or (a[2] == h[2] and a[3] > h[3]) then
+    first, last = h, a
+  end
+  local from, to
+  if mode == "V" then
+    from = at(first, "start")
+    to = at(last, "end")
+  else
+    from = at(first)
+    to = at(last, nil, true)
+  end
+  return { anchor = from, head = math.max(to, from) }
+end
+
+-- leaf hides the terminal cursor; Neovim has no option for that, so the
+-- reader asks the terminal while it has focus.
+local hidden = false
+local function hide_cursor(hide)
+  if hide ~= hidden then
+    hidden = hide
+    vim.api.nvim_ui_send(hide and "\27[?25l" or "\27[?25h")
+  end
+end
+
+local moving
+local function sync_cursor()
+  local reader = vim.bo.filetype == "leaf"
+  hide_cursor(reader and vim.fn.mode() ~= "c")
+  -- Hovering over links needs mouse moves, which Neovim only reports with
+  -- 'mousemoveevent'; it is on only while a reader has focus.
+  if reader and moving == nil then
+    moving = vim.o.mousemoveevent
+    vim.o.mousemoveevent = true
+  elseif not reader and moving ~= nil then
+    vim.o.mousemoveevent = moving
+    moving = nil
+  end
+end
+
+vim.api.nvim_create_autocmd(
+  { "WinEnter", "BufEnter", "WinLeave", "BufLeave", "CmdlineEnter", "CmdlineLeave", "VimResized", "FileType" },
+  {
+    group = vim.api.nvim_create_augroup("leaf.cursor", { clear = true }),
+    callback = function()
+      vim.schedule(sync_cursor)
+    end,
+  }
+)
+vim.api.nvim_create_autocmd("VimLeavePre", {
+  group = "leaf.cursor",
+  callback = function()
+    hide_cursor(false)
+  end,
+})
 
 local function set_keys(state)
   local buf = state.buf
@@ -403,9 +868,34 @@ local function set_keys(state)
   map("q", function()
     M.close(state)
   end)
+  -- leaf's link history: H back, L forward.
+  for _, lhs in ipairs({ "H", "<C-o>" }) do
+    map(lhs, function()
+      M.travel(state, "back")
+    end)
+  end
+  map("L", function()
+    M.travel(state, "forward")
+  end)
+  map("<Esc>", function()
+    set_selection(state, nil)
+  end)
+  -- `y` copies the page text, as leaf's drag does, and keeps it marked.
+  vim.keymap.set("x", "y", function()
+    local selection = visual_selection(state)
+    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+    set_selection(state, selection)
+    copy(state)
+  end, { buffer = buf, silent = true })
+  set_mouse(state)
 end
 
 function M.close(state)
+  clear_figures(state)
+  if state.doc then
+    core.doc_close(state.doc)
+    state.doc = nil
+  end
   if state.footer_win and vim.api.nvim_win_is_valid(state.footer_win) then
     vim.api.nvim_win_close(state.footer_win, true)
   end
@@ -419,6 +909,7 @@ function M.close(state)
   if vim.api.nvim_buf_is_valid(state.buf) then
     vim.api.nvim_buf_delete(state.buf, { force = true })
   end
+  sync_cursor()
 end
 
 local SAVED = {
@@ -442,13 +933,52 @@ local SAVED = {
   "winhighlight",
 }
 
+--- Opens `path` in this window's reader, keeping where it came from in the
+--- link history.
+function M.go(state, path, direction)
+  local history = state.history
+  local here = vim.api.nvim_buf_get_name(state.source)
+  if direction == "back" then
+    history.back[#history.back + 1] = here
+    history.forward = {}
+  end
+  local saved = state.saved
+  M.close(state)
+  vim.cmd.edit(vim.fn.fnameescape(path))
+  M.open(saved, history)
+end
+
+function M.travel(state, direction)
+  local history = state.history
+  local from = direction == "back" and history.back or history.forward
+  local into = direction == "back" and history.forward or history.back
+  local path = table.remove(from)
+  if not path then
+    return
+  end
+  into[#into + 1] = vim.api.nvim_buf_get_name(state.source)
+  local saved = state.saved
+  M.close(state)
+  vim.cmd.edit(vim.fn.fnameescape(path))
+  M.open(saved, history)
+end
+
 --- Turns the current window into the reader for the current buffer.
-function M.open()
+--- `saved` gives the window options to restore on close, for a window split
+--- from a reader, whose own options are the reader's.
+function M.open(saved, history)
   local win = vim.api.nvim_get_current_win()
   local source = vim.api.nvim_get_current_buf()
-  local state = { win = win, source = source, saved = {} }
+  local state = {
+    win = win,
+    source = source,
+    saved = {},
+    history = history or { back = {}, forward = {} },
+    uploads = {},
+    placed = {},
+  }
   for _, name in ipairs(SAVED) do
-    state.saved[name] = vim.wo[win][name]
+    state.saved[name] = saved and saved[name] or vim.wo[win][name]
   end
   state.buf = vim.api.nvim_create_buf(false, true)
   local name = vim.api.nvim_buf_get_name(source)
@@ -481,6 +1011,7 @@ function M.open()
     callback = function()
       M.clamp(state)
       draw_footer(state)
+      redraw_figures(state)
     end,
   })
   vim.api.nvim_create_autocmd({ "BufWritePost", "TextChanged" }, {
@@ -490,6 +1021,42 @@ function M.open()
       M.draw(state)
     end,
   })
+  vim.api.nvim_create_autocmd({ "ModeChanged", "CursorMoved" }, {
+    group = state.group,
+    buffer = state.buf,
+    callback = function()
+      local mode = vim.fn.mode()
+      if mode == "v" or mode == "V" then
+        set_selection(state, visual_selection(state))
+      elseif state.visual and mode == "n" and not state.dragging then
+        set_selection(state, nil)
+      end
+      state.visual = mode == "v" or mode == "V"
+    end,
+  })
+  -- leaf drops its notice at the next key; mouse events don't count.
+  vim.on_key(function(_, typed)
+    if state.notice and vim.api.nvim_get_current_buf() == state.buf and typed:sub(1, 2) ~= "\128\253" then
+      state.notice = nil
+      vim.schedule(function()
+        draw_footer(state)
+      end)
+    end
+  end, ns)
+  -- A window split from the reader (`:split`, `:vsplit`, `<C-w>s`) shows the
+  -- same buffer; it gets a reader of its own instead, with its own width,
+  -- scroll and footer.
+  vim.api.nvim_create_autocmd("WinEnter", {
+    group = state.group,
+    callback = function()
+      local other = vim.api.nvim_get_current_win()
+      if other == state.win or vim.api.nvim_win_get_buf(other) ~= state.buf then
+        return
+      end
+      vim.api.nvim_win_set_buf(other, state.source)
+      M.open(state.saved)
+    end,
+  })
   vim.api.nvim_create_autocmd("BufWinLeave", {
     group = state.group,
     buffer = state.buf,
@@ -497,11 +1064,14 @@ function M.open()
       if state.footer_win and vim.api.nvim_win_is_valid(state.footer_win) then
         vim.api.nvim_win_close(state.footer_win, true)
       end
+      clear_figures(state)
       pcall(vim.api.nvim_del_augroup_by_id, state.group)
+      vim.on_key(nil, ns)
     end,
   })
 
   M.draw(state)
+  sync_cursor()
   theme.query(function()
     if vim.api.nvim_buf_is_valid(state.buf) then
       M.draw(state)

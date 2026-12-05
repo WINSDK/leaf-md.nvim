@@ -7,6 +7,8 @@ local M = {}
 M.background = nil
 M.foreground = nil
 M.cursor = nil
+-- A cell's size in pixels, from `CSI 16 t`.
+M.cell = nil
 M.ansi = {}
 
 local NAMED = {
@@ -49,6 +51,10 @@ local function parse_color(value)
 end
 
 local function on_reply(seq)
+  local h, w = seq:match("^\27%[6;(%d+);(%d+)t")
+  if h then
+    M.cell = { tonumber(w), tonumber(h) }
+  end
   for osc in seq:gmatch("\27%]([^\27\7]*)") do
     local code, value = osc:match("^(%d+);(.*)$")
     local color = value and parse_color(value)
@@ -146,11 +152,12 @@ end
 --- theme.rs `Theme::query` does. Calls `done` once the replies are in.
 function M.query(done)
   local request = { "\27]11;?\27\\", "\27]12;?\27\\" }
-  -- Not asked by leaf: the reader's own text and background colors.
-  request[#request + 1] = "\27]10;?\27\\"
   for index = 0, 15 do
     request[#request + 1] = string.format("\27]4;%d;?\27\\", index)
   end
+  -- Images need the ink (viewer.rs `ink`) and the size of a cell.
+  request[#request + 1] = "\27]10;?\27\\"
+  request[#request + 1] = "\27[16t"
   local group = vim.api.nvim_create_augroup("leaf.theme", { clear = true })
   local finished = false
   local function finish()
@@ -165,7 +172,7 @@ function M.query(done)
     group = group,
     callback = function(ev)
       on_reply(ev.data.sequence or "")
-      if M.ansi[15] then
+      if M.ansi[15] and M.foreground and M.cell then
         vim.schedule(finish)
       end
     end,
