@@ -4,7 +4,7 @@
 // snap [-c cols] [-r rows] [-s settle_ms] [-t timeout_ms] [-k keys]... -- cmd args
 //
 // Each -k sends its keys after the screen settles, then waits for it to
-// settle again. Keys use \e, \r, \n, \t and \xNN escapes.
+// settle again. Keys use \e, \r, \n, \t and \xNN escapes; \, waits too.
 //
 // Output: per row, the text, then the style runs. A cell's style is what
 // shows: resolved colors, and only attributes that are visible on it.
@@ -23,6 +23,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include <zlib.h>
 
 static int master = -1;
 
@@ -106,12 +107,169 @@ static void answer_osc(const char *body, const char *end) {
   }
 }
 
+// Kitty images sent zlib-compressed (o=z) crash libghostty-vt's inflate, so
+// they're inflated here and passed on raw. Ghostty stores the same pixels.
+static bool held_esc;
+static uint8_t *apc;
+static size_t apc_len, apc_cap;
+static int apc_state; // 0 none, 1 in APC, 2 ESC seen in APC
+static char z_control[512];
+static uint8_t *z_data;
+static size_t z_len, z_cap;
+static bool z_open;
+
+static void append(uint8_t **buf, size_t *len, size_t *cap, const uint8_t *data, size_t n) {
+  if (*len + n > *cap) {
+    *cap = (*len + n) * 2 + 4096;
+    *buf = realloc(*buf, *cap);
+  }
+  memcpy(*buf + *len, data, n);
+  *len += n;
+}
+
+static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static size_t b64_decode(const uint8_t *in, size_t n, uint8_t *out) {
+  int val = 0, bits = -8;
+  size_t o = 0;
+  for (size_t i = 0; i < n; i++) {
+    const char *p = memchr(B64, in[i], 64);
+    if (!p) continue;
+    val = (val << 6) + (int)(p - B64);
+    bits += 6;
+    if (bits >= 0) {
+      out[o++] = (uint8_t)((val >> bits) & 0xFF);
+      bits -= 8;
+    }
+  }
+  return o;
+}
+
+static char *b64_encode(const uint8_t *in, size_t n, size_t *out_len) {
+  char *out = malloc(((n + 2) / 3) * 4 + 1);
+  size_t o = 0;
+  for (size_t i = 0; i < n; i += 3) {
+    uint32_t v = (uint32_t)in[i] << 16 | (i + 1 < n ? (uint32_t)in[i + 1] << 8 : 0) | (i + 2 < n ? in[i + 2] : 0);
+    out[o++] = B64[(v >> 18) & 63];
+    out[o++] = B64[(v >> 12) & 63];
+    out[o++] = i + 1 < n ? B64[(v >> 6) & 63] : '=';
+    out[o++] = i + 2 < n ? B64[v & 63] : '=';
+  }
+  *out_len = o;
+  return out;
+}
+
+// The value of key `k` in a Kitty control string, or -1.
+static long control_value(const char *control, char k) {
+  for (const char *p = control; *p; p++) {
+    if ((p == control || p[-1] == ',') && p[0] == k && p[1] == '=') return strtol(p + 2, NULL, 10);
+  }
+  return -1;
+}
+
+static bool control_has(const char *control, const char *pair) {
+  size_t n = strlen(pair);
+  for (const char *p = control; *p; p++)
+    if ((p == control || p[-1] == ',') && strncmp(p, pair, n) == 0 && (p[n] == ',' || p[n] == 0)) return true;
+  return false;
+}
+
+static void emit_inflated(GhosttyTerminal term) {
+  size_t raw_cap = z_len;
+  uint8_t *compressed = malloc(z_len + 1);
+  size_t clen = b64_decode(z_data, z_len, compressed);
+  long w = control_value(z_control, 's'), h = control_value(z_control, 'v');
+  long f = control_value(z_control, 'f');
+  raw_cap = (size_t)(w > 0 ? w : 1) * (size_t)(h > 0 ? h : 1) * (f == 24 ? 3 : 4) + 64;
+  uint8_t *raw = malloc(raw_cap);
+  uLongf raw_len = raw_cap;
+  if (uncompress(raw, &raw_len, compressed, clen) == Z_OK) {
+    // The same command without o=z, in one piece.
+    char control[512];
+    size_t c = 0;
+    char copy[512];
+    snprintf(copy, sizeof copy, "%s", z_control);
+    char *save = NULL;
+    for (char *kv = strtok_r(copy, ",", &save); kv; kv = strtok_r(NULL, ",", &save)) {
+      if (strcmp(kv, "o=z") == 0 || strncmp(kv, "m=", 2) == 0) continue;
+      c += (size_t)snprintf(control + c, sizeof control - c, "%s%s", c ? "," : "", kv);
+    }
+    size_t elen;
+    char *encoded = b64_encode(raw, raw_len, &elen);
+    uint8_t head[600];
+    int hn = snprintf((char *)head, sizeof head, "\x1b_G%s;", control);
+    ghostty_terminal_vt_write(term, head, (size_t)hn);
+    ghostty_terminal_vt_write(term, (const uint8_t *)encoded, elen);
+    ghostty_terminal_vt_write(term, (const uint8_t *)"\x1b\\", 2);
+    free(encoded);
+  }
+  free(raw);
+  free(compressed);
+  z_len = 0;
+  z_open = false;
+}
+
+static void handle_apc(GhosttyTerminal term) {
+  // apc holds what came between ESC _ and ESC \.
+  if (apc_len == 0 || apc[0] != 'G') goto pass;
+  uint8_t *semi = memchr(apc, ';', apc_len);
+  size_t clen = semi ? (size_t)(semi - apc - 1) : apc_len - 1;
+  char control[512];
+  if (clen >= sizeof control) goto pass;
+  memcpy(control, apc + 1, clen);
+  control[clen] = 0;
+  const uint8_t *payload = semi ? semi + 1 : apc + apc_len;
+  size_t plen = (size_t)(apc + apc_len - payload);
+  if (z_open) {
+    append(&z_data, &z_len, &z_cap, payload, plen);
+    if (control_value(control, 'm') != 1) emit_inflated(term);
+    return;
+  }
+  if (control_has(control, "o=z")) {
+    snprintf(z_control, sizeof z_control, "%s", control);
+    z_len = 0;
+    z_open = true;
+    append(&z_data, &z_len, &z_cap, payload, plen);
+    if (control_value(control, 'm') != 1) emit_inflated(term);
+    return;
+  }
+pass:
+  ghostty_terminal_vt_write(term, (const uint8_t *)"\x1b_", 2);
+  ghostty_terminal_vt_write(term, apc, apc_len);
+  ghostty_terminal_vt_write(term, (const uint8_t *)"\x1b\\", 2);
+}
+
 // Feeds output to the terminal, answering each color query in order.
 static void feed(GhosttyTerminal term, const uint8_t *buf, size_t n) {
   size_t from = 0;
+  if (held_esc) {
+    held_esc = false;
+    if (n == 0 || buf[0] != '_') ghostty_terminal_vt_write(term, (const uint8_t *)"\x1b", 1);
+  }
   for (size_t i = 0; i < n; i++) {
     uint8_t b = buf[i];
+    if (apc_state) {
+      if (apc_state == 2 && b == '\\') {
+        apc_len--; // the ESC
+        handle_apc(term);
+        apc_state = 0;
+        apc_len = 0;
+        from = i + 1;
+        continue;
+      }
+      apc_state = b == 0x1b ? 2 : 1;
+      append(&apc, &apc_len, &apc_cap, &b, 1);
+      continue;
+    }
     if (osc_len < 0) {
+      if (osc_esc && b == '_') {
+        // An APC starts: everything before its ESC goes on now.
+        if (i >= 1 + from) ghostty_terminal_vt_write(term, buf + from, i - 1 - from);
+        apc_state = 1;
+        apc_len = 0;
+        osc_esc = false;
+        continue;
+      }
       if (osc_esc && b == ']') osc_len = 0;
       osc_esc = b == 0x1b;
       continue;
@@ -133,7 +291,15 @@ static void feed(GhosttyTerminal term, const uint8_t *buf, size_t n) {
     if (osc_len < (int)sizeof osc - 1) osc[osc_len++] = (char)b;
     else osc_len = -1;
   }
-  if (from < n) ghostty_terminal_vt_write(term, buf + from, n - from);
+  if (!apc_state && from < n) {
+    // A trailing ESC may start an APC in the next read; hold it back.
+    if (osc_esc && osc_len < 0) {
+      if (n - 1 > from) ghostty_terminal_vt_write(term, buf + from, n - 1 - from);
+      held_esc = true;
+    } else {
+      ghostty_terminal_vt_write(term, buf + from, n - from);
+    }
+  }
 }
 
 static bool scheme_cb(GhosttyTerminal t, void *ud, GhosttyColorScheme *out) {
@@ -283,9 +449,58 @@ static void dump(GhosttyTerminal term) {
     }
     y++;
   }
+  bool visible = false, in_view = false;
+  ghostty_render_state_get(state, GHOSTTY_RENDER_STATE_DATA_CURSOR_VISIBLE, &visible);
+  ghostty_render_state_get(state, GHOSTTY_RENDER_STATE_DATA_CURSOR_VIEWPORT_HAS_VALUE, &in_view);
+  printf("cursor %s\n", visible && in_view ? "shown" : "hidden");
   ghostty_render_state_row_cells_free(cells);
   ghostty_render_state_row_iterator_free(rows);
   ghostty_render_state_free(state);
+}
+
+
+// Every image placement on screen: where it sits, its size, the part of the
+// image it shows, and a hash of the image's pixels.
+static void dump_images(GhosttyTerminal term) {
+  GhosttyKittyGraphics graphics = NULL;
+  if (ghostty_terminal_get(term, GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS, &graphics) != GHOSTTY_SUCCESS || !graphics)
+    return;
+  GhosttyKittyGraphicsPlacementIterator it;
+  ghostty_kitty_graphics_placement_iterator_new(NULL, &it);
+  ghostty_kitty_graphics_get(graphics, GHOSTTY_KITTY_GRAPHICS_DATA_PLACEMENT_ITERATOR, &it);
+  char lines[64][256];
+  int n = 0;
+  while (ghostty_kitty_graphics_placement_next(it) && n < 64) {
+    uint32_t id = 0;
+    bool virt = false;
+    int32_t z = 0;
+    ghostty_kitty_graphics_placement_get(it, GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_IMAGE_ID, &id);
+    ghostty_kitty_graphics_placement_get(it, GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_IS_VIRTUAL, &virt);
+    ghostty_kitty_graphics_placement_get(it, GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_Z, &z);
+    GhosttyKittyGraphicsImage image = ghostty_kitty_graphics_image(graphics, id);
+    if (!image) continue;
+    int32_t col = 0, row = 0;
+    uint32_t cols = 0, rows = 0, pw = 0, ph = 0, sx = 0, sy = 0, sw = 0, sh = 0, w = 0, h = 0;
+    ghostty_kitty_graphics_placement_viewport_pos(it, image, term, &col, &row);
+    ghostty_kitty_graphics_placement_grid_size(it, image, term, &cols, &rows);
+    ghostty_kitty_graphics_placement_pixel_size(it, image, term, &pw, &ph);
+    ghostty_kitty_graphics_placement_source_rect(it, image, &sx, &sy, &sw, &sh);
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_WIDTH, &w);
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_HEIGHT, &h);
+    const uint8_t *data = NULL;
+    size_t len = 0;
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR, &data);
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN, &len);
+    uint64_t hash = 1469598103934665603ULL;
+    for (size_t i = 0; data && i < len; i++) hash = (hash ^ data[i]) * 1099511628211ULL;
+    snprintf(lines[n++], 256, "image at %d,%d cells %ux%u px %ux%u source %u,%u %ux%u of %ux%u z=%d%s pixels=%016llx",
+             col, row, cols, rows, pw, ph, sx, sy, sw, sh, w, h, z, virt ? " virtual" : "",
+             (unsigned long long)hash);
+  }
+  ghostty_kitty_graphics_placement_iterator_free(it);
+  // Sorted, so the order images were placed in doesn't matter.
+  qsort(lines, (size_t)n, sizeof lines[0], (int (*)(const void *, const void *))strcmp);
+  for (int i = 0; i < n; i++) printf("%s\n", lines[i]);
 }
 
 int main(int argc, char **argv) {
@@ -313,6 +528,8 @@ int main(int argc, char **argv) {
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_SIZE, (const void *)size_cb);
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_COLOR_SCHEME, (const void *)scheme_cb);
   TERM_FOR_OSC = term;
+  uint64_t limit = 320ull << 20;
+  ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT, &limit);
   // Ghostty's default dark colors, so color queries get an answer.
   GhosttyColorRgb fg = {0xff, 0xff, 0xff}, bg = {0x28, 0x2c, 0x34};
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND, &fg);
@@ -332,12 +549,25 @@ int main(int argc, char **argv) {
 
   bool alive = pump(term, settle, timeout);
   char buf[4096];
+  // `\,` inside keys waits for the screen to settle before going on.
   for (int i = 0; i < nkeys && alive; i++) {
-    size_t n = unescape(keys[i], buf);
-    write_pty(term, NULL, (const uint8_t *)buf, n);
-    alive = pump(term, settle, timeout);
+    char part[4096];
+    const char *p = keys[i];
+    while (alive) {
+      const char *stop = strstr(p, "\\,");
+      size_t len = stop ? (size_t)(stop - p) : strlen(p);
+      if (len >= sizeof part) len = sizeof part - 1;
+      memcpy(part, p, len);
+      part[len] = 0;
+      size_t n = unescape(part, buf);
+      write_pty(term, NULL, (const uint8_t *)buf, n);
+      alive = pump(term, settle, timeout);
+      if (!stop) break;
+      p = stop + 2;
+    }
   }
   dump(term);
+  dump_images(term);
   kill(pid, SIGKILL);
   waitpid(pid, NULL, 0);
   ghostty_terminal_free(term);

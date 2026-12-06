@@ -10,6 +10,12 @@ ffi.cdef([[
   int32_t leaf_width(uint32_t c);
   uint32_t leaf_upper(uint32_t c, uint32_t *count);
   bool leaf_is_whitespace(uint32_t c);
+  uint32_t leaf_doc_open(const char *ptr, size_t len, const char *dir, size_t dir_len, bool diagrams);
+  void leaf_doc_close(uint32_t id);
+  char *leaf_doc_markdown(uint32_t id);
+  char *leaf_image_size(uint32_t id, const char *href, size_t len);
+  char *leaf_figure(uint32_t id, const char *args, size_t len);
+  void leaf_remote(const char *url, size_t url_len, const char *bytes, size_t len);
 ]])
 
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h:h:h")
@@ -69,6 +75,35 @@ function M.is_whitespace(cp)
     spaces[cp] = w
   end
   return w
+end
+
+--- A document's images (markdown.rs `localize` and `diagrams`). Returns a
+--- handle and the Markdown to lay out.
+function M.doc_open(markdown, dir, diagrams)
+  local id = lib.leaf_doc_open(markdown, #markdown, dir, #dir, diagrams)
+  return id, take(lib.leaf_doc_markdown(id))
+end
+
+function M.doc_close(id)
+  lib.leaf_doc_close(id)
+end
+
+--- `{ width, height }` in pixels, or nil.
+function M.image_size(id, href)
+  return vim.json.decode(take(lib.leaf_image_size(id, href, #href)), { luanil = { object = true } })
+end
+
+--- The upload viewer.rs `draw_figures` makes for part of a figure:
+--- `{ width, height, cols, rows, data }`, or nil.
+function M.figure(id, args)
+  local json = vim.json.encode(args)
+  local out = vim.json.decode(take(lib.leaf_figure(id, json, #json)), { luanil = { object = true } })
+  return out ~= vim.NIL and out or nil
+end
+
+--- Hands over a downloaded image's bytes, or nil when the download failed.
+function M.remote(url, bytes)
+  lib.leaf_remote(url, #url, bytes, bytes and #bytes or 0)
 end
 
 return M
