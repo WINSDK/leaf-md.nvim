@@ -108,6 +108,16 @@ cell with its resolved colors. A case runs `leaf <file>` and
 - Keys are Neovim's where leaf's would conflict: `<C-f>`/`<C-b>`, `gg`, counts,
   Visual mode `y` to copy, `<C-o>` as well as `H` for link history.
 
+## Known limits
+
+- Outside Rex, leaf takes light or dark from the terminal's color scheme
+  report (`CSI ?996n`). Neovim's TUI keeps that reply to itself, so the
+  plugin can't read it and takes light or dark from the background. The two
+  differ only when the report and the background disagree; `run.sh` covers
+  every other combination. Inside Rex, leaf uses the background too.
+- On macOS inside Rex, leaf reads the Rex app's own theme settings. That path
+  isn't ported; this machine has no Rex app to test it against.
+
 ## Plan
 
 ### Phase 1: text layout (done)

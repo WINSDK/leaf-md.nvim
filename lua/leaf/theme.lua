@@ -9,6 +9,8 @@ M.foreground = nil
 M.cursor = nil
 -- A cell's size in pixels, from `CSI 16 t`.
 M.cell = nil
+-- The terminal's color scheme report (`CSI ?996n`): true for light.
+M.scheme_light = nil
 M.ansi = {}
 
 local NAMED = {
@@ -54,6 +56,13 @@ local function on_reply(seq)
   local h, w = seq:match("^\27%[6;(%d+);(%d+)t")
   if h then
     M.cell = { tonumber(w), tonumber(h) }
+  end
+  -- viewer.rs `parse_scheme_reply`.
+  local scheme = seq:match("%?997;(%d)n")
+  if scheme == "1" then
+    M.scheme_light = false
+  elseif scheme == "2" then
+    M.scheme_light = true
   end
   for osc in seq:gmatch("\27%]([^\27\7]*)") do
     local code, value = osc:match("^(%d+);(.*)$")
@@ -101,27 +110,48 @@ local function theme()
   return { background = M.background, blue = a[4], magenta = a[5] or a[4], green = a[2] }
 end
 
---- Whether leaf draws for a light background: `LEAF_THEME`, then the
---- terminal's background.
-function M.light()
-  local hint = vim.trim((vim.env.LEAF_THEME or "")):lower()
-  if hint == "light" then
-    return true
-  elseif hint == "dark" then
-    return false
+--- agent.rs `inside_rex`: a Rex pane sets REX_SESSION or REX_BLOCK.
+local function inside_rex()
+  for _, name in ipairs({ "REX_SESSION", "REX_BLOCK" }) do
+    if vim.trim(vim.env[name] or "") ~= "" then
+      return true
+    end
+  end
+  return false
+end
+
+--- scheme.rs `Scheme::detect` off macOS: the theme leaf draws with, or nil,
+--- and whether it is light.
+function M.colors()
+  local hint = vim.trim(vim.env.LEAF_THEME or ""):lower()
+  if hint == "light" or hint == "dark" then
+    return nil, hint == "light"
   end
   local t = theme()
-  if t then
-    return M.is_light(t.background)
+  if inside_rex() then
+    -- Another machine's Rex app shows the pane, and the terminal answers
+    -- with its theme once it claims the pane (`pushed`).
+    if M.background then
+      if t then
+        return t, M.is_light(t.background)
+      end
+      return nil, M.is_light(M.background)
+    end
+    return nil, M.scheme_light or false
   end
-  return M.background ~= nil and M.is_light(M.background)
+  if M.scheme_light ~= nil then
+    return t, M.scheme_light
+  end
+  if t then
+    return t, M.is_light(t.background)
+  end
+  return nil, M.background ~= nil and M.is_light(M.background)
 end
 
 --- scheme.rs `Colors::readable`.
 local function readable(slot, on_light, on_dark)
-  local t = theme()
-  local light = M.light()
-  if t and not (vim.env.LEAF_THEME and vim.trim(vim.env.LEAF_THEME) ~= "") then
+  local t, light = M.colors()
+  if t then
     local color = t[slot]
     if M.is_light(color) == light then
       color = mix(color, light and { 0, 0, 0 } or { 255, 255, 255 }, 0.4)
@@ -158,6 +188,7 @@ function M.query(done)
   -- Images need the ink (viewer.rs `ink`) and the size of a cell.
   request[#request + 1] = "\27]10;?\27\\"
   request[#request + 1] = "\27[16t"
+  request[#request + 1] = "\27[?996n"
   local group = vim.api.nvim_create_augroup("leaf.theme", { clear = true })
   local finished = false
   local function finish()
