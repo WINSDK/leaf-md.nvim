@@ -1,7 +1,8 @@
 // snap: run a program in a PTY, feed its output to libghostty-vt, and print
 // the screen when the output stops. Terminal queries get real answers.
 //
-// snap [-c cols] [-r rows] [-s settle_ms] [-t timeout_ms] [-k keys]... -- cmd args
+// snap [-c cols] [-r rows] [-s settle_ms] [-t timeout_ms] [-k keys]...
+//      [-S dark|light|none] [-b background] -- cmd args
 //
 // Each -k sends its keys after the screen settles, then waits for it to
 // settle again. Keys use \e, \r, \n, \t and \xNN escapes; \, waits too.
@@ -302,10 +303,14 @@ static void feed(GhosttyTerminal term, const uint8_t *buf, size_t n) {
   }
 }
 
+// The color scheme report (CSI ?996n): "dark", "light" or "none" (no answer).
+static const char *SCHEME = "dark";
+
 static bool scheme_cb(GhosttyTerminal t, void *ud, GhosttyColorScheme *out) {
   (void)t;
   (void)ud;
-  *out = GHOSTTY_COLOR_SCHEME_DARK;
+  if (strcmp(SCHEME, "none") == 0) return false;
+  *out = strcmp(SCHEME, "light") == 0 ? GHOSTTY_COLOR_SCHEME_LIGHT : GHOSTTY_COLOR_SCHEME_DARK;
   return true;
 }
 
@@ -508,13 +513,16 @@ int main(int argc, char **argv) {
   const char *keys[64];
   int nkeys = 0;
   int opt;
-  while ((opt = getopt(argc, argv, "c:r:s:t:k:")) != -1) {
+  const char *background = "282c34";
+  while ((opt = getopt(argc, argv, "c:r:s:t:k:S:b:")) != -1) {
     switch (opt) {
     case 'c': COLS = (uint16_t)atoi(optarg); break;
     case 'r': ROWS = (uint16_t)atoi(optarg); break;
     case 's': settle = atoi(optarg); break;
     case 't': timeout = atoi(optarg); break;
     case 'k': if (nkeys < 64) keys[nkeys++] = optarg; break;
+    case 'S': SCHEME = optarg; break;
+    case 'b': background = optarg; break;
     default: fprintf(stderr, "usage: snap [-c cols] [-r rows] [-s ms] [-t ms] [-k keys] -- cmd\n"); return 2;
     }
   }
@@ -531,7 +539,8 @@ int main(int argc, char **argv) {
   uint64_t limit = 320ull << 20;
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT, &limit);
   // Ghostty's default dark colors, so color queries get an answer.
-  GhosttyColorRgb fg = {0xff, 0xff, 0xff}, bg = {0x28, 0x2c, 0x34};
+  unsigned long bgv = strtoul(background, NULL, 16);
+  GhosttyColorRgb fg = {0xff, 0xff, 0xff}, bg = {(uint8_t)(bgv >> 16), (uint8_t)(bgv >> 8), (uint8_t)bgv};
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND, &fg);
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND, &bg);
 

@@ -66,5 +66,27 @@ math2.md|80|24|jjjjjjjj|jjjjjjjj
 math2.md|80|24|G|G
 diagrams.md|80|24|jjjjjjjjjjjj|jjjjjjjjjjjj
 remote.md|80|24|jjjjjjjj|jjjjjjjj
+images.md|80|24|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M
+images.md|80|24|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M
+images.md|80|24|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<64;40;10M\,\e[<64;40;10M|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<64;40;10M\,\e[<64;40;10M
+long.md|80|24|\e[<65;40;10M\,\e[<65;40;10M|\e[<65;40;10M\,\e[<65;40;10M
 KEYS
+# Colors: inside Rex (REX_SESSION set) leaf takes light or dark from the
+# background; outside it, from the color scheme report. Dark and light
+# backgrounds, with the report agreeing, disagreeing or missing.
+while IFS='|' read -r tag background scheme rex; do
+  for file in headings.md code.md quotes.md math.md; do
+    TAG=$tag SNAP="-b $background -S $scheme" REX_SESSION=$rex \
+      "$here/compare.sh" "$here/cases/$file" 80 24 || status=1
+  done
+done <<'THEMES'
+dark-none|282c34|none|
+light|f5f5f0|light|
+light-none|f5f5f0|none|
+rex-dark|282c34|dark|pane
+rex-dark-light|282c34|light|pane
+rex-light|f5f5f0|light|pane
+rex-light-dark|f5f5f0|dark|pane
+rex-none|f5f5f0|none|pane
+THEMES
 exit $status
