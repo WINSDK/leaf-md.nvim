@@ -520,6 +520,7 @@ local function screen_step(state)
 end
 
 local MIN_WIDTH = 20
+local WHEEL_STEP = 3
 local WIDTH_STEP = 8
 
 local function set_width(state, columns)
@@ -717,6 +718,17 @@ local function set_mouse(state)
       vim.api.nvim_ui_send(span and "\27]22;pointer\27\\" or "\27]22;default\27\\")
     end
   end, { buffer = state.buf, silent = true })
+  -- viewer.rs `wheel`: the wheel scrolls the way leaf's does, stopping at the
+  -- end instead of going past it and snapping back, which made images flicker.
+  for lhs, step in pairs({ ["<ScrollWheelDown>"] = WHEEL_STEP, ["<ScrollWheelUp>"] = -WHEEL_STEP }) do
+    vim.keymap.set("n", lhs, function()
+      if in_window(state) then
+        scroll(state, step)
+      else
+        vim.api.nvim_feedkeys(vim.keycode(lhs), "n", false)
+      end
+    end, { buffer = state.buf, silent = true })
+  end
   map("<LeftRelease>", function()
     if state.dragging then
       state.dragging = false
