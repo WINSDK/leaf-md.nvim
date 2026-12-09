@@ -59,23 +59,30 @@ one, port the change, then update the commit above.
 ## Build and install
 
 ```sh
-cd core && nix-shell -p cargo rustc --run 'cargo build --release'
+nix build
+nix develop -c cargo build --release --manifest-path core/Cargo.toml
 ```
 
 `core/Cargo.lock` started as a copy of leaf's, so every shared crate keeps
 leaf's version. lazy.nvim:
 
 ```lua
-{ dir = "~/Projects/leaf-md.nvim", build = "cd core && cargo build --release", cmd = "Leaf" }
+{ dir = "~/Projects/leaf-md.nvim", build = "cargo build --release --manifest-path core/Cargo.toml", cmd = "Leaf" }
 ```
 
 ## Testing
 
 ```sh
-# once: the harness, and leaf itself to compare against
+nix flake check        # Rust unit tests + Neovim FFI smoke test + snap build
+nix run .#test         # every case, every size, every key case against upstream leaf
+nix run .#compare -- FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
+```
+
+Or inside `nix develop`:
+
+```sh
 test/build.sh
-nix build path:./upstream#leaf -o .leaf-result
-test/run.sh            # every case, every size, every key case
+test/run.sh
 test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
 
