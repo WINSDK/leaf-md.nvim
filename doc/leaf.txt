@@ -1,0 +1,72 @@
+*leaf.txt*  Read Markdown in Neovim the way leaf shows it
+
+==============================================================================
+CONTENTS                                                       *leaf-contents*
+
+  1. Introduction ........................................... |leaf-intro|
+  2. Requirements ........................................... |leaf-requirements|
+  3. Usage .................................................. |leaf-usage|
+  4. Configuration .......................................... |leaf-config|
+  5. Keymaps ................................................ |leaf-keymaps|
+
+==============================================================================
+1. INTRODUCTION                                                   *leaf-intro*
+
+`leaf-md.nvim` turns the current Neovim window into a Markdown reader matching
+leaf's layout, syntax highlighting, math, Mermaid diagrams, and image rendering.
+
+==============================================================================
+2. REQUIREMENTS                                            *leaf-requirements*
+
+- Neovim >= 0.12 (built with LuaJIT)
+- A terminal supporting truecolor and the Kitty graphics protocol (e.g.
+  Ghostty or Kitty) when rendering images, math, or diagrams
+- Optional: `node` or `bun` on `PATH` for Mermaid diagrams
+- Optional: `curl` on `PATH` for remote images
+
+==============================================================================
+3. USAGE                                                          *leaf-usage*
+
+Open a Markdown buffer and run:
+>vim
+  :Leaf
+<
+Splits opened from a reader window (`:split`, `:vsplit`) automatically open an
+independent reader for that window.
+
+==============================================================================
+4. CONFIGURATION                                                 *leaf-config*
+
+Call `require("leaf").setup(opts)` with any of the following defaults:
+>lua
+  require("leaf").setup({
+    -- Maximum reading column width (in terminal cells).
+    max_width = 76,
+    -- Render math, Mermaid diagrams, and images via Kitty graphics.
+    -- When false, math falls back to TeX and images are omitted.
+    images = true,
+  })
+<
+==============================================================================
+5. KEYMAPS                                                      *leaf-keymaps*
+
+Inside a `:Leaf` reader window:
+
+  `j`, `<Down>`, `<C-e>`, `<C-n>`    Scroll down (supports counts)
+  `k`, `<Up>`, `<C-y>`, `<C-p>`      Scroll up (supports counts)
+  `<C-d>` / `<C-u>`                  Scroll half a screen down / up
+  `<C-f>`, `<Space>`, `<PageDown>`   Scroll a full screen down
+  `<C-b>`, `<PageUp>`                Scroll a full screen up
+  `gg` / `G`                         Jump to top / bottom
+  `<` / `>`                          Narrow / widen reading column
+  `=`                                Toggle fit-to-window vs `max_width`
+  `H`, `<C-o>` / `L`                 Link history back / forward
+  `y` (Visual mode)                  Copy selected page text
+  `<Esc>`                            Clear selection
+  `q`                                Close reader and restore buffer
+
+Mouse click follows links, dragging selects and copies text, and hovering
+links previews their target in the footer.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
