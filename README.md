@@ -74,6 +74,8 @@ run:
 :Leaf
 ```
 
+Run `:Leaf` again in the reader to go back to the Markdown buffer.
+
 Opening splits from a reader window (`:split`, `:vsplit`) gives the new window its own
 independent reader.
 
@@ -83,7 +85,7 @@ independent reader.
 
 ```lua
 require("leaf").setup({
-  -- Maximum reading column width in cells (leaf's `reader.max_width`).
+  -- Maximum reading column width in cells.
   max_width = 76,
   -- Render math, Mermaid diagrams, and images using Kitty graphics.
   -- When false, math falls back to TeX and images are omitted.
@@ -112,53 +114,3 @@ Inside a `:Leaf` reader buffer:
 
 Mouse click follows links, dragging selects and copies text, and hovering a link previews
 its destination in the footer.
-
-## Development & Testing
-
-Enter the Nix development shell (provides Rust, Neovim, `libghostty-vt`, `nodejs`,
-`python3`, `curl`, `stylua`, and `nixfmt`):
-
-```sh
-nix develop
-```
-
-Build and run Rust unit tests:
-
-```sh
-cargo build --release --manifest-path core/Cargo.toml
-cargo test --manifest-path core/Cargo.toml
-```
-
-Run Nix flake checks (builds `leafcore`, `leaf-md-nvim`, `snap`, and runs a headless
-Neovim FFI smoke test):
-
-```sh
-nix flake check
-```
-
-### Running the libghostty comparison suite
-
-The comparison suite checks Neovim screen snapshots against upstream `leaf`:
-
-```sh
-# Run all cases or compare a single file directly via the flake
-nix run .#test
-nix run .#compare -- examples/showcase.md 80 24
-```
-
-Or run the scripts directly inside `nix develop` (set `LEAF=/path/to/leaf` or build
-`.leaf-result` if not using the flake runner):
-
-```sh
-test/build.sh
-test/run.sh
-test/compare.sh examples/showcase.md 80 24
-```
-
-Snapshots and diffs are written to `test/out/`. See [`CLAUDE.md`](CLAUDE.md) for details
-on upstream tracking (`leaf` v0.21.3) and intentional differences.
-
-## License
-
-MIT — see [`LICENSE`](LICENSE). Portions derived from
-[leaf](https://github.com/DeepanshuMishraa/leaf) (MIT).
