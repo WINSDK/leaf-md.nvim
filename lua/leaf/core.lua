@@ -18,8 +18,44 @@ ffi.cdef([[
   void leaf_remote(const char *url, size_t url_len, const char *bytes, size_t len);
 ]])
 
-local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h:h:h")
-local lib = ffi.load(root .. "/core/target/release/libleafcore.so")
+local function lib_name()
+  if jit.os == "OSX" then
+    return "libleafcore.dylib"
+  elseif jit.os == "Windows" then
+    return "leafcore.dll"
+  end
+  return "libleafcore.so"
+end
+
+local function load_core()
+  local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":h:h:h")
+  local name = lib_name()
+  local candidates = {}
+  if vim.env.LEAF_CORE_LIB and vim.env.LEAF_CORE_LIB ~= "" then
+    candidates[#candidates + 1] = vim.env.LEAF_CORE_LIB
+  end
+  candidates[#candidates + 1] = root .. "/lib/" .. name
+  candidates[#candidates + 1] = root .. "/core/target/release/" .. name
+  candidates[#candidates + 1] = root .. "/core/target/debug/" .. name
+
+  local stat = (vim.uv or vim.loop).fs_stat
+  for _, path in ipairs(candidates) do
+    if stat(path) then
+      return ffi.load(path)
+    end
+  end
+
+  error(
+    "leaf.nvim: native library '"
+      .. name
+      .. "' not found. Build it with `cargo build --release --manifest-path core/Cargo.toml` "
+      .. "(searched: "
+      .. table.concat(candidates, ", ")
+      .. ")"
+  )
+end
+
+local lib = load_core()
 
 local M = {}
 
