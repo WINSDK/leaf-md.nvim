@@ -391,8 +391,10 @@ static void dump(GhosttyTerminal term) {
       uint32_t len = 0;
       ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_LEN, &len);
       uint32_t cps[16] = {0};
-      if (len > 0 && len <= 16)
-        ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_BUF, cps);
+      if (len > 0 && len <= 16) {
+        GhosttyCodepointBuffer buf = {.ptr = cps, .cap = 16};
+        ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_BUF, &buf);
+      }
       bool blank = len == 0 || (len == 1 && cps[0] == ' ');
       if (wide == GHOSTTY_CELL_WIDE_SPACER_TAIL) {
         // The wide character before it already took this column.
@@ -419,12 +421,12 @@ static void dump(GhosttyTerminal term) {
       }
 
       GhosttyStyle st;
-      st.size = sizeof st;
+      ghostty_style_default(&st);
       ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_STYLE, &st);
       GhosttyColorRgb fg = dfg, bg = dbg;
       ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_FG_COLOR, &fg);
       ghostty_render_state_row_cells_get(cells, GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_BG_COLOR, &bg);
-      if (st.inverse) {
+      if (st.flags & GHOSTTY_STYLE_FLAG_INVERSE) {
         GhosttyColorRgb t = fg;
         fg = bg;
         bg = t;
@@ -432,15 +434,21 @@ static void dump(GhosttyTerminal term) {
       char f[8], b[8];
       hex(f, fg);
       hex(b, bg);
+      bool invisible = (st.flags & GHOSTTY_STYLE_FLAG_INVISIBLE) != 0;
+      bool underline = GHOSTTY_STYLE_UNDERLINE(st) != GHOSTTY_SGR_UNDERLINE_NONE;
+      bool strikethrough = (st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH) != 0;
+      bool bold = (st.flags & GHOSTTY_STYLE_FLAG_BOLD) != 0;
+      bool italic = (st.flags & GHOSTTY_STYLE_FLAG_ITALIC) != 0;
+      bool faint = (st.flags & GHOSTTY_STYLE_FLAG_FAINT) != 0;
       // Only what can be seen: a blank cell shows its background, and lines
       // drawn through it, but not its text color, weight or slant.
-      if ((blank || st.invisible) && memcmp(&bg, &dbg, sizeof bg) == 0 && !st.underline && !st.strikethrough)
+      if ((blank || invisible) && memcmp(&bg, &dbg, sizeof bg) == 0 && !underline && !strikethrough)
         styles[x][0] = 0;
-      else if (blank || st.invisible)
-        snprintf(styles[x], 64, "bg=%s%s%s", b, st.underline ? " u" : "", st.strikethrough ? " s" : "");
+      else if (blank || invisible)
+        snprintf(styles[x], 64, "bg=%s%s%s", b, underline ? " u" : "", strikethrough ? " s" : "");
       else
-        snprintf(styles[x], 64, "fg=%s bg=%s%s%s%s%s%s", f, b, st.bold ? " b" : "", st.italic ? " i" : "",
-                 st.faint ? " f" : "", st.underline ? " u" : "", st.strikethrough ? " s" : "");
+        snprintf(styles[x], 64, "fg=%s bg=%s%s%s%s%s%s", f, b, bold ? " b" : "", italic ? " i" : "",
+                 faint ? " f" : "", underline ? " u" : "", strikethrough ? " s" : "");
       x++;
     }
     text[tn] = 0;
@@ -490,14 +498,12 @@ static void dump_images(GhosttyTerminal term) {
     ghostty_kitty_graphics_placement_grid_size(it, image, term, &cols, &rows);
     ghostty_kitty_graphics_placement_pixel_size(it, image, term, &pw, &ph);
     ghostty_kitty_graphics_placement_source_rect(it, image, &sx, &sy, &sw, &sh);
-    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_WIDTH, &w);
-    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_HEIGHT, &h);
-    const uint8_t *data = NULL;
-    size_t len = 0;
-    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR, &data);
-    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN, &len);
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH, &w);
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT, &h);
+    GhosttyString pixels = {.ptr = NULL, .len = 0};
+    ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS, &pixels);
     uint64_t hash = 1469598103934665603ULL;
-    for (size_t i = 0; data && i < len; i++) hash = (hash ^ data[i]) * 1099511628211ULL;
+    for (size_t i = 0; pixels.ptr && i < pixels.len; i++) hash = (hash ^ pixels.ptr[i]) * 1099511628211ULL;
     snprintf(lines[n++], 256, "image at %d,%d cells %ux%u px %ux%u source %u,%u %ux%u of %ux%u z=%d%s pixels=%016llx",
              col, row, cols, rows, pw, ph, sx, sy, sw, sh, w, h, z, virt ? " virtual" : "",
              (unsigned long long)hash);
@@ -529,8 +535,9 @@ int main(int argc, char **argv) {
   if (optind >= argc) return 2;
 
   GhosttyTerminal term;
-  GhosttyTerminalOptions o = {.cols = COLS, .rows = ROWS, .max_scrollback = 0};
-  if (ghostty_terminal_new(NULL, &term, o) != GHOSTTY_SUCCESS) return 1;
+  if (ghostty_terminal_new(NULL, &term, COLS, ROWS) != GHOSTTY_SUCCESS) return 1;
+  size_t no_scrollback = 0;
+  ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES, &no_scrollback);
   ghostty_terminal_resize(term, COLS, ROWS, CELL_W, CELL_H);
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_WRITE_PTY, (const void *)write_pty);
   ghostty_terminal_set(term, GHOSTTY_TERMINAL_OPT_SIZE, (const void *)size_cb);
