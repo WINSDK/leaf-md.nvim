@@ -114,3 +114,20 @@ Inside a `:Leaf` reader buffer:
 
 Mouse click follows links, dragging selects and copies text, and hovering a link previews
 its destination in the footer.
+
+## Credits
+
+All the design, layout and rendering in this plugin come from
+[leaf](https://github.com/DeepanshuMishraa/leaf) by
+[Deepanshu Mishra](https://github.com/DeepanshuMishraa). leaf-md.nvim only brings leaf's
+Markdown reader into Neovim.
+
+- The Lua code in `lua/leaf/` is a port of leaf's `render.rs`, `viewer.rs`, `font.rs`
+  and `follow.rs`, and keeps their structure and names.
+- The Rust code in `core/` uses leaf's pixel pipeline (images, math, Mermaid, scaling
+  and Kitty encoding), its syntax colors, and its bundled Highlights lexers and Pele
+  diagram renderer.
+
+If you like how your Markdown looks here, use [leaf](https://leaf.dipxsy.app) itself
+and consider [sponsoring its author](https://leaf.dipxsy.app/sponsor). leaf is MIT
+licensed; see [`LICENSE`](LICENSE).
