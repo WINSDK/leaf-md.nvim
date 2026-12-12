@@ -6,9 +6,15 @@ function M.setup(opts)
   viewer.config = vim.tbl_extend("force", viewer.config, opts or {})
 end
 
---- Turns the current window into the reader for its Markdown buffer.
+--- Turns the current window into the reader for its Markdown buffer, or
+--- back into the Markdown buffer when it is a reader.
 function M.open()
-  return require("leaf.viewer").open()
+  local viewer = require("leaf.viewer")
+  local state = viewer.readers[vim.api.nvim_get_current_buf()]
+  if state then
+    return viewer.close(state)
+  end
+  return viewer.open()
 end
 
 return M

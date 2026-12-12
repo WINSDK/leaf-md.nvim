@@ -11,6 +11,9 @@ local util = require("leaf.util")
 
 local M = {}
 
+-- The open readers, by reader buffer.
+M.readers = {}
+
 -- viewer.rs and config.rs constants.
 local DEFAULT_MAX_WIDTH = 76
 local FOOTER_ROWS = 3
@@ -903,6 +906,7 @@ local function set_keys(state)
 end
 
 function M.close(state)
+  M.readers[state.buf] = nil
   clear_figures(state)
   if state.doc then
     core.doc_close(state.doc)
@@ -997,6 +1001,7 @@ function M.open(saved, history)
   pcall(vim.api.nvim_buf_set_name, state.buf, "leaf://" .. (name ~= "" and name or tostring(source)))
   vim.bo[state.buf].bufhidden = "wipe"
   vim.bo[state.buf].filetype = "leaf"
+  M.readers[state.buf] = state
   state.footer_buf = vim.api.nvim_create_buf(false, true)
   vim.bo[state.footer_buf].bufhidden = "wipe"
   vim.api.nvim_win_set_buf(win, state.buf)
@@ -1073,6 +1078,7 @@ function M.open(saved, history)
     group = state.group,
     buffer = state.buf,
     callback = function()
+      M.readers[state.buf] = nil
       if state.footer_win and vim.api.nvim_win_is_valid(state.footer_win) then
         vim.api.nvim_win_close(state.footer_win, true)
       end
