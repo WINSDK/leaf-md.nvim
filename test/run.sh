@@ -3,15 +3,10 @@
 # against the plugin's Neovim keys. Exits 1 when any screen differs.
 here=$(cd "$(dirname "$0")" && pwd)
 status=0
-# Remote images come from a local server, and Mermaid needs a JavaScript
-# runtime on PATH for both leaf and the plugin.
+# Remote images come from a local server.
 (cd "$here/cases/images" && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) &
 server=$!
 trap 'kill $server' EXIT
-if ! command -v node >/dev/null 2>&1 && ! command -v bun >/dev/null 2>&1; then
-  node=$(nix build --no-link --print-out-paths nixpkgs#nodejs 2>/dev/null | head -1)
-  [ -n "$node" ] && PATH=$node/bin:$PATH
-fi
 sleep 1
 for file in "$here"/cases/*.md; do
   for size in "80 24" "120 40" "40 30" "200 50"; do
