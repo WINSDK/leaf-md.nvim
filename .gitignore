@@ -1,8 +1,6 @@
 upstream/
-.leaf-result
 result
 result-*
 .direnv/
 core/target/
-test/snap
 test/out/

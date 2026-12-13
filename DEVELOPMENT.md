@@ -1,6 +1,6 @@
 # Development
 
-Enter the Nix development shell (provides Rust, Neovim, `libghostty-vt`, `nodejs`,
+Enter the Nix development shell (provides Rust, Neovim, `snap`, `leaf`, `nodejs`,
 `python3`, `curl`, `stylua`, and `nixfmt`):
 
 ```sh
@@ -31,11 +31,11 @@ nix run .#test
 nix run .#compare -- examples/showcase.md 80 24
 ```
 
-Or run the scripts directly inside `nix develop` (set `LEAF=/path/to/leaf` or build
-`.leaf-result` if not using the flake runner):
+Or run the scripts directly inside `nix develop`, which puts `snap` and `leaf` on PATH.
+Neovim then loads `core/target/release`, so build it first. `LEAF=/path/to/leaf` tests
+another leaf binary.
 
 ```sh
-test/build.sh
 test/run.sh
 test/compare.sh examples/showcase.md 80 24
 ```
