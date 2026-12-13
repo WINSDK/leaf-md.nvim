@@ -44,17 +44,8 @@
           plugin = self.packages.${system}.leaf-md-nvim;
           leafcore = self.packages.${system}.leafcore;
           snap = self.packages.${system}.snap;
-          leafBin = "${leaf.packages.${system}.default}/bin/leaf";
+          leafPkg = leaf.packages.${system}.default;
           shlib = "libleafcore${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}";
-          testSuite = pkgs.lib.fileset.toSource {
-            root = ./test;
-            fileset = pkgs.lib.fileset.unions [
-              ./test/run.sh
-              ./test/compare.sh
-              ./test/nvim.sh
-              ./test/cases
-            ];
-          };
           nvim = pkgs.wrapNeovim pkgs.neovim-unwrapped {
             withPython3 = false;
             withRuby = false;
@@ -71,31 +62,24 @@
               exec "${nvim}/bin/nvim" "$@"
             '';
           };
+          # The scripts run from the repo, so they test the current Lua and cases.
           mkTestApp =
             name: script:
             pkgs.writeShellApplication {
               inherit name;
               runtimeInputs = [
+                snap
+                leafPkg
                 pkgs.neovim
                 pkgs.nodejs
                 pkgs.python3
                 pkgs.curl
-                pkgs.coreutils
-                pkgs.diffutils
                 pkgs.gitMinimal
               ];
               text = ''
-                export SNAP_BIN="${snap}/bin/snap"
-                export LEAF="''${LEAF:-${leafBin}}"
                 export LEAF_CORE_LIB="''${LEAF_CORE_LIB:-${leafcore}/lib/${shlib}}"
                 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-                if [ -x "$root/test/${script}" ]; then
-                  export LEAF_PLUGIN_DIR="''${LEAF_PLUGIN_DIR:-$root}"
-                  exec "$root/test/${script}" "$@"
-                fi
-                export LEAF_PLUGIN_DIR="''${LEAF_PLUGIN_DIR:-${plugin}}"
-                export OUT="''${OUT:-$PWD/leaf-test-out}"
-                exec "${testSuite}/${script}" "$@"
+                exec "$root/test/${script}" "$@"
               '';
             };
           testRunner = mkTestApp "leaf-md-test" "run.sh";
@@ -136,28 +120,31 @@
         };
       };
 
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShell {
-          buildInputs = [
-            pkgs.libghostty-vt
-            pkgs.zlib
-          ];
-          packages = with pkgs; [
-            rustc
-            cargo
-            rust-analyzer
-            clippy
-            rustfmt
-            neovim
-            pkg-config
-            nodejs
-            python3
-            curl
-            stylua
-            nixfmt
-          ];
-        };
-      });
+      devShells = forAllSystems (
+        pkgs:
+        let
+          system = pkgs.stdenv.hostPlatform.system;
+        in
+        {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              self.packages.${system}.snap
+              leaf.packages.${system}.default
+              rustc
+              cargo
+              rust-analyzer
+              clippy
+              rustfmt
+              neovim
+              nodejs
+              python3
+              curl
+              stylua
+              nixfmt
+            ];
+          };
+        }
+      );
 
       checks = forAllSystems (
         pkgs:
