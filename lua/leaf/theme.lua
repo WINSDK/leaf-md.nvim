@@ -128,17 +128,6 @@ function M.colors()
     return nil, hint == "light"
   end
   local t = theme()
-  if inside_rex() then
-    -- Another machine's Rex app shows the pane, and the terminal answers
-    -- with its theme once it claims the pane (`pushed`).
-    if M.background then
-      if t then
-        return t, M.is_light(t.background)
-      end
-      return nil, M.is_light(M.background)
-    end
-    return nil, M.scheme_light or false
-  end
   if M.scheme_light ~= nil then
     return t, M.scheme_light
   end
