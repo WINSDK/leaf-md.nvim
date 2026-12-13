@@ -78,10 +78,10 @@ nix run .#test         # every case, every size, every key case against upstream
 nix run .#compare -- FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
 
-Or inside `nix develop`:
+Or inside `nix develop`, which puts `snap` and leaf on PATH (Neovim loads
+`core/target/release`, so build it first):
 
 ```sh
-test/build.sh
 test/run.sh
 test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
@@ -122,47 +122,3 @@ cell with its resolved colors. A case runs `leaf <file>` and
   plugin can't read it and takes light or dark from the background. The two
   differ only when the report and the background disagree; `run.sh` covers
   every other combination. Inside Rex, leaf uses the background too.
-- On macOS inside Rex, leaf reads the Rex app's own theme settings. That path
-  isn't ported; this machine has no Rex app to test it against.
-
-## Plan
-
-### Phase 1: text layout (done)
-
-- Port `render.rs` and the parts of `viewer.rs` that place the page (column
-  position, footer). Write the rows into a read-only buffer. Colors use
-  extmarks.
-- `:Leaf` opens the current window as the reader. Re-render when the window
-  width changes and when the source file is written.
-- Many cases: headings, lists, quotes, alerts, code, tables, footnotes,
-  definition lists, links, HTML blocks, wide characters, narrow and wide
-  windows, scrolling.
-
-### Phase 2: math, Mermaid and images (done)
-
-- leaf's own renderers (ratex, Pele, resvg) in `core/`, so the images are the
-  same pixels as leaf.
-- Drawn with Kitty direct placements, as leaf's `kitty.rs` draws them, not
-  Unicode placeholders: placeholders would put characters in the cells.
-- `setup({ images = false })` turns images off: math shows its TeX and
-  pictures are left out, as when leaf can't draw them.
-
-### Phase 3: reader keys (optional, one at a time)
-
-Find, bookmarks, reload on change. Persistent highlights, `@` ask agent and
-read aloud are separate projects. Add one only when it is needed.
-
-Port each key to a Neovim-friendly bind instead of copying leaf's key. For
-example, use `/` and `n` for find and normal Neovim motions for scrolling,
-not leaf's own keys where they conflict with Neovim habits.
-
-### Later stage: editing (only when the user asks for it)
-
-The rendered buffer is read-only for now. Editing in the rendered view is a
-possible later stage. Do not start it until the user asks for it.
-
-## Out of scope
-
-- Reader fonts. leaf paints text as Kitty graphics in another font. Neovim can
-  only use the terminal font.
-- Every format that is not Markdown.
