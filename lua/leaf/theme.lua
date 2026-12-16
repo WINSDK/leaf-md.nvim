@@ -110,16 +110,6 @@ local function theme()
   return { background = M.background, blue = a[4], magenta = a[5] or a[4], green = a[2] }
 end
 
---- agent.rs `inside_rex`: a Rex pane sets REX_SESSION or REX_BLOCK.
-local function inside_rex()
-  for _, name in ipairs({ "REX_SESSION", "REX_BLOCK" }) do
-    if vim.trim(vim.env[name] or "") ~= "" then
-      return true
-    end
-  end
-  return false
-end
-
 --- scheme.rs `Scheme::detect` off macOS: the theme leaf draws with, or nil,
 --- and whether it is light.
 function M.colors()
