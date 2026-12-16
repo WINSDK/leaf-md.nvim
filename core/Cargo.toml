@@ -26,6 +26,3 @@ base64 = "0.22"
 
 [build-dependencies]
 wasm2rs = { version = "=0.7.0", default-features = false }
-
-[profile.release]
-panic = "unwind"

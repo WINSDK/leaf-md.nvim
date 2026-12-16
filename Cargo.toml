@@ -1,0 +1,7 @@
+[workspace]
+members = ["core", "test"]
+default-members = ["core"]
+resolver = "3"
+
+[profile.release]
+panic = "unwind"

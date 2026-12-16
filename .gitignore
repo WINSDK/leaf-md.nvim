@@ -2,5 +2,5 @@ upstream/
 result
 result-*
 .direnv/
-core/target/
+target/
 test/out/
