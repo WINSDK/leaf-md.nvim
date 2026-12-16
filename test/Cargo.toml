@@ -1,0 +1,10 @@
+[package]
+name = "snap"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# The commit that tracks vt-1.0.2, the libghostty-vt in nixpkgs.
+libghostty-vt = { git = "https://github.com/uzaaft/libghostty-rs", rev = "32a75a6ca183ed57e18511ff0dbd21a2b957a805", default-features = false, features = ["kitty-graphics", "pkg-config", "link-dynamic"] }
+libc = "0.2.191"
