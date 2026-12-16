@@ -1,0 +1,2 @@
+[alias]
+snap = "run --release -p snap"

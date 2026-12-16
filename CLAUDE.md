@@ -76,37 +76,41 @@ leaf's version. lazy.nvim:
 ## Testing
 
 ```sh
-nix flake check        # Rust unit tests + Neovim FFI smoke test + snap build
-nix run .#test         # every case, every size, every key case against upstream leaf
-nix run .#compare -- FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
+nix flake check   # Rust unit tests + Neovim FFI smoke test + snap build
+nix run .#test    # every case, every size, every key case against upstream leaf
 ```
 
-Or inside `nix develop`, which puts leaf and `target/release` on PATH:
+Or inside `nix develop` (direnv enters it for you), which puts leaf and
+`target/release` on PATH. `cargo snap` always builds the runner in release mode:
 
 ```sh
-cargo build --release --workspace
-test/run.sh
-test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
+cargo build --release && cargo snap
 ```
 
-Snapshots and diffs go to `test/out/`. A snapshot holds every cell, the
-cursor's visibility, and every Kitty image placement with a hash of its
-pixels. Where libghostty-vt differs from Ghostty, `snap` acts as Ghostty
-does: it answers OSC 10/11/12/4 color queries, and it inflates `o=z` image
-uploads itself because libghostty-vt's inflate crashes on them.
+Flags (after `--` with `cargo snap` or `nix run .#test`): `--jobs N` cases
+at a time (default: one per CPU), `--out DIR` for snapshots and diffs
+(default `test/out/`), `--leaf BIN` for another leaf binary, `--root DIR`
+for the checkout to test (default: the one `snap` was built from). A snapshot holds every cell, the cursor's visibility, and every Kitty
+image placement with a hash of its pixels.
 
-Keys in a case use `\e`, `\r` and `\xNN`; `\,` waits for the screen to
-settle, which mouse drags need (Neovim reports one mouse position per
-batch). Mouse events are SGR: `\e[<0;X;YM` press, `\e[<32;X;YM` drag,
-`\e[<0;X;Ym` release. Neovim runs with Normal cleared, so both sides use the
-terminal's colors. `run.sh` serves `cases/images/` on port 8765 for remote
-images.
-
-`snap` (`test/src/main.rs`) runs a program in a PTY, sends its output to libghostty-vt
+The `snap` crate is a library and a binary. The library (`test/src/lib.rs`,
+`snap::snap`) runs a program in a PTY, sends its output to libghostty-vt
 (`nixpkgs#libghostty-vt`, through the libghostty-rs bindings pinned to the
-commit that tracks the same vt release), answers the terminal queries, and prints every
-cell with its resolved colors. A case runs `leaf <file>` and
-`nvim -c Leaf <file>` at the same size and compares the two screens.
+commit that tracks the same vt release), and returns every cell with its
+resolved colors. libghostty-vt answers the terminal queries as Ghostty does.
+The binary (`test/src/main.rs`) runs `leaf <file>` and `nvim -c Leaf <file>`
+at the same size for each case and compares the two screens.
+
+The cases are tables in `test/src/main.rs`: every file in `cases/` at four
+sizes, key cases (`keys()`), and color cases (`THEMES`). Keys use `\e`, `\r`
+and `\xNN`; `\,` waits for the screen to settle, which mouse drags need
+(Neovim reports one mouse position per batch). Write key cases with the
+helpers (`press`, `drag`, `release`, `click`, `WHEEL_DOWN`, `steps`) rather
+than raw SGR codes. Neovim runs with Normal cleared, so both sides use the
+terminal's colors. `snap` serves `cases/images/` for remote images, on a
+port the OS picks; cases write the address as `127.0.0.1:8765` and `snap`
+runs them on a copy with the real port. Wheel events need no `\,` between
+them; only drags do.
 
 ## Where leaf and the plugin differ on purpose
 
@@ -124,5 +128,5 @@ cell with its resolved colors. A case runs `leaf <file>` and
 - Outside Rex, leaf takes light or dark from the terminal's color scheme
   report (`CSI ?996n`). Neovim's TUI keeps that reply to itself, so the
   plugin can't read it and takes light or dark from the background. The two
-  differ only when the report and the background disagree; `run.sh` covers
-  every other combination. Inside Rex, leaf uses the background too.
+  differ only when the report and the background disagree; the `THEMES`
+  cases cover every other combination. Inside Rex, leaf uses the background too.

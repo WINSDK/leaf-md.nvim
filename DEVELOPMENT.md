@@ -1,7 +1,7 @@
 # Development
 
 Enter the Nix development shell (provides Rust, Neovim, `libghostty-vt`, `leaf`, `nodejs`,
-`python3`, `curl`, `stylua`, and `nixfmt`):
+`curl`, `stylua`, and `nixfmt`):
 
 ```sh
 nix develop
@@ -26,19 +26,17 @@ nix flake check
 The comparison suite checks Neovim screen snapshots against upstream `leaf`:
 
 ```sh
-# Run all cases or compare a single file directly via the flake
 nix run .#test
-nix run .#compare -- examples/showcase.md 80 24
 ```
 
-Or run the scripts directly inside `nix develop`, which puts `leaf` and `target/release`
-on PATH. `LEAF=/path/to/leaf` tests another leaf binary.
+Or run `cargo snap` (always a release build) inside `nix develop` or direnv, which puts `leaf` and
+`target/release` on PATH:
 
 ```sh
-cargo build --release --workspace
-test/run.sh
-test/compare.sh examples/showcase.md 80 24
+cargo build --release && cargo snap
 ```
 
-Snapshots and diffs are written to `test/out/`. See [`CLAUDE.md`](CLAUDE.md) for details
-on upstream tracking (`leaf` v0.21.3) and intentional differences.
+Cases run in parallel, `--jobs N` at a time (default: one per CPU). `--leaf BIN`
+tests another leaf binary. Snapshots and diffs go to `test/out/`, or to `--out DIR`. See
+[`CLAUDE.md`](CLAUDE.md) for details on upstream tracking (`leaf` v0.21.3) and
+intentional differences.

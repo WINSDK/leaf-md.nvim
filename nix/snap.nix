@@ -20,7 +20,7 @@ rustPlatform.buildRustPackage {
   buildInputs = [ libghostty-vt ];
 
   meta = {
-    description = "libghostty-vt PTY snapshot harness for leaf-md.nvim";
+    description = "Compares leaf-md.nvim with leaf on libghostty-vt screens";
     license = lib.licenses.mit;
     platforms = lib.platforms.unix;
     mainProgram = "snap";

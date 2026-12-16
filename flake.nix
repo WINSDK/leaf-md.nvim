@@ -62,28 +62,22 @@
               exec "${nvim}/bin/nvim" "$@"
             '';
           };
-          mkTestApp =
-            name: script:
-            pkgs.writeShellApplication {
-              inherit name;
-              runtimeInputs = [
-                snap
-                leafPkg
-                pkgs.neovim
-                pkgs.nodejs
-                pkgs.python3
-                pkgs.curl
-                pkgs.gitMinimal
-                pkgs.findutils
-              ];
-              text = ''
-                export LEAF_CORE_LIB="''${LEAF_CORE_LIB:-${leafcore}/lib/${shlib}}"
-                root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-                exec "$root/test/${script}" "$@"
-              '';
-            };
-          testRunner = mkTestApp "leaf-md-test" "run.sh";
-          compareRunner = mkTestApp "leaf-md-compare" "compare.sh";
+          testRunner = pkgs.writeShellApplication {
+            name = "leaf-md-test";
+            runtimeInputs = [
+              snap
+              leafPkg
+              pkgs.neovim
+              pkgs.nodejs
+              pkgs.curl
+              pkgs.gitMinimal
+            ];
+            text = ''
+              export LEAF_CORE_LIB="''${LEAF_CORE_LIB:-${leafcore}/lib/${shlib}}"
+              root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+              exec snap --root "$root" "$@"
+            '';
+          };
         in
         {
           default = {
@@ -97,14 +91,7 @@
             type = "app";
             program = "${testRunner}/bin/leaf-md-test";
             meta = {
-              description = "Run the full libghostty-vt comparison suite against upstream leaf";
-            };
-          };
-          compare = {
-            type = "app";
-            program = "${compareRunner}/bin/leaf-md-compare";
-            meta = {
-              description = "Compare :Leaf against upstream leaf on a single Markdown file";
+              description = "Compare :Leaf against upstream leaf on every case";
             };
           };
         }
@@ -138,11 +125,11 @@
               nodejs
               pkg-config
               libghostty-vt
-              python3
               curl
               stylua
               nixfmt
             ];
+            RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
             shellHook = ''
               export PATH="$PWD/target/release:$PATH"
             '';
