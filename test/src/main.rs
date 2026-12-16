@@ -10,34 +10,24 @@
 //! Output: per row, the text, then the style runs. A cell's style is what
 //! shows: resolved colors, and only attributes that are visible on it.
 
-use std::ffi::CString;
-use std::os::fd::RawFd;
+use std::fs::File;
+use std::io::{Read, Write};
+use std::os::fd::{FromRawFd, OwnedFd};
+use std::os::unix::process::CommandExt;
+use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
+use libghostty_vt::Terminal;
 use libghostty_vt::color::Rgb;
 use libghostty_vt::kitty::graphics::PlacementIterator;
 use libghostty_vt::render::{CellIterator, RenderState, RowIterator};
 use libghostty_vt::report::{ColorScheme, SizeReportSize};
 use libghostty_vt::screen::CellWide;
 use libghostty_vt::style::Underline;
-use libghostty_vt::Terminal;
 
 const CELL_W: u32 = 8;
 const CELL_H: u32 = 16;
-
-fn write_pty(fd: RawFd, mut data: &[u8]) {
-    while !data.is_empty() {
-        let n = unsafe { libc::write(fd, data.as_ptr().cast(), data.len()) };
-        if n <= 0 {
-            let err = std::io::Error::last_os_error().raw_os_error();
-            if err == Some(libc::EINTR) || err == Some(libc::EAGAIN) {
-                continue;
-            }
-            return;
-        }
-        data = &data[n as usize..];
-    }
-}
 
 fn unescape(input: &str) -> Vec<u8> {
     let b = input.as_bytes();
@@ -68,30 +58,25 @@ fn unescape(input: &str) -> Vec<u8> {
 
 /// Reads output until none comes for `settle`, or `timeout` passes.
 /// Returns false when the child closed the PTY.
-fn pump(term: &mut Terminal, fd: RawFd, settle: Duration, timeout: Duration) -> bool {
+fn pump(
+    term: &mut Terminal,
+    output: &Receiver<Vec<u8>>,
+    settle: Duration,
+    timeout: Duration,
+) -> bool {
     let start = Instant::now();
     let mut last = Instant::now();
-    let mut buf = vec![0u8; 65536];
-    loop {
-        if last.elapsed() >= settle || start.elapsed() >= timeout {
-            return true;
-        }
-        let mut p = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
-        let wait = settle.saturating_sub(last.elapsed()).as_millis() as i32;
-        if unsafe { libc::poll(&mut p, 1, wait) } <= 0 {
-            continue;
-        }
-        let n = unsafe { libc::read(fd, buf.as_mut_ptr().cast(), buf.len()) };
-        if n <= 0 {
-            let err = std::io::Error::last_os_error().raw_os_error();
-            if n < 0 && (err == Some(libc::EINTR) || err == Some(libc::EAGAIN)) {
-                continue;
+    while start.elapsed() < timeout {
+        match output.recv_timeout(settle.saturating_sub(last.elapsed())) {
+            Ok(chunk) => {
+                term.vt_write(&chunk);
+                last = Instant::now();
             }
-            return false;
+            Err(RecvTimeoutError::Timeout) => return true,
+            Err(RecvTimeoutError::Disconnected) => return false,
         }
-        term.vt_write(&buf[..n as usize]);
-        last = Instant::now();
     }
+    true
 }
 
 fn hex(c: Rgb) -> String {
@@ -136,20 +121,22 @@ fn dump(term: &Terminal, cols: usize) -> libghostty_vt::error::Result<()> {
             let (u, s) = (flag(underline, " u"), flag(st.strikethrough, " s"));
             // Only what can be seen: a blank cell shows its background, and lines
             // drawn through it, but not its text color, weight or slant.
-            styles.push(if (blank || st.invisible) && bg == dbg && !underline && !st.strikethrough {
-                String::new()
-            } else if blank || st.invisible {
-                format!("bg={}{u}{s}", hex(bg))
-            } else {
-                format!(
-                    "fg={} bg={}{}{}{}{u}{s}",
-                    hex(fg),
-                    hex(bg),
-                    flag(st.bold, " b"),
-                    flag(st.italic, " i"),
-                    flag(st.faint, " f")
-                )
-            });
+            styles.push(
+                if (blank || st.invisible) && bg == dbg && !underline && !st.strikethrough {
+                    String::new()
+                } else if blank || st.invisible {
+                    format!("bg={}{u}{s}", hex(bg))
+                } else {
+                    format!(
+                        "fg={} bg={}{}{}{}{u}{s}",
+                        hex(fg),
+                        hex(bg),
+                        flag(st.bold, " b"),
+                        flag(st.italic, " i"),
+                        flag(st.faint, " f")
+                    )
+                },
+            );
         }
         println!("{y:02}|{text}|");
         let mut run = 0;
@@ -176,15 +163,21 @@ fn dump_images(term: &Terminal) -> libghostty_vt::error::Result<()> {
     let mut it = placements.update(&graphics)?;
     let mut lines = Vec::new();
     while let Some(p) = it.next() {
-        let Some(image) = graphics.image(p.image_id()?) else { continue };
-        let pos = p.viewport_pos(&image, term).ok().flatten().unwrap_or_default();
+        let Some(image) = graphics.image(p.image_id()?) else {
+            continue;
+        };
+        let pos = p
+            .viewport_pos(&image, term)
+            .ok()
+            .flatten()
+            .unwrap_or_default();
         let grid = p.grid_size(&image, term).unwrap_or_default();
         let px = p.pixel_size(&image, term).unwrap_or_default();
         let src = p.source_rect(&image).unwrap_or_default();
         let pixels = image.data()?.unwrap_or_default();
-        let hash = pixels
-            .iter()
-            .fold(1469598103934665603u64, |h, &b| (h ^ b as u64).wrapping_mul(1099511628211));
+        let hash = pixels.iter().fold(1469598103934665603u64, |h, &b| {
+            (h ^ b as u64).wrapping_mul(1099511628211)
+        });
         lines.push(format!(
             "image at {},{} cells {}x{} px {}x{} source {},{} {}x{} of {}x{} z={}{} pixels={hash:016x}",
             pos.col,
@@ -242,41 +235,82 @@ fn main() {
     if cmd.is_empty() {
         std::process::exit(2);
     }
-    let (settle, timeout) = (Duration::from_millis(settle), Duration::from_millis(timeout));
+    let (settle, timeout) = (
+        Duration::from_millis(settle),
+        Duration::from_millis(timeout),
+    );
 
-    let mut ws = libc::winsize {
+    let ws = libc::winsize {
         ws_row: rows,
         ws_col: cols,
         ws_xpixel: cols * CELL_W as u16,
         ws_ypixel: rows * CELL_H as u16,
     };
-    let argv: Vec<CString> = cmd.iter().map(|a| CString::new(a.as_str()).unwrap()).collect();
-    let mut argv_ptrs: Vec<*const libc::c_char> = argv.iter().map(|a| a.as_ptr()).collect();
-    argv_ptrs.push(std::ptr::null());
+    // openpty's descriptors stay open in the child; std's clones close on exec.
+    let (master, slave) = unsafe {
+        let (mut master, mut slave) = (-1, -1);
+        let ok = libc::openpty(
+            &mut master,
+            &mut slave,
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            &ws,
+        );
+        assert_eq!(ok, 0, "openpty: {}", std::io::Error::last_os_error());
+        (
+            File::from(OwnedFd::from_raw_fd(master)),
+            File::from(OwnedFd::from_raw_fd(slave)),
+        )
+    };
+    let (mut master, slave) = (master.try_clone().unwrap(), slave.try_clone().unwrap());
+    let mut command = Command::new(&cmd[0]);
+    command
+        .args(&cmd[1..])
+        .env("TERM", "xterm-ghostty")
+        .env("COLORTERM", "truecolor")
+        .env("TERM_PROGRAM", "ghostty")
+        .stdin(Stdio::from(slave.try_clone().unwrap()))
+        .stdout(Stdio::from(slave.try_clone().unwrap()))
+        .stderr(Stdio::from(slave));
+    // The PTY becomes the child's controlling terminal, as in a real terminal.
     unsafe {
-        std::env::set_var("TERM", "xterm-ghostty");
-        std::env::set_var("COLORTERM", "truecolor");
-        std::env::set_var("TERM_PROGRAM", "ghostty");
+        command.pre_exec(|| {
+            if libc::setsid() < 0 || libc::ioctl(0, libc::TIOCSCTTY, 0) < 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
     }
-    let mut master: RawFd = -1;
-    let pid = unsafe { libc::forkpty(&mut master, std::ptr::null_mut(), std::ptr::null(), &mut ws) };
-    if pid < 0 {
-        std::process::exit(1);
-    }
-    if pid == 0 {
-        unsafe {
-            libc::execvp(argv_ptrs[0], argv_ptrs.as_ptr());
-            libc::_exit(127);
+    let mut child = command.spawn().expect("spawn");
+    // The parent's copies of the slave must close, or reads never see the child exit.
+    drop(command);
+
+    let (tx, output) = mpsc::channel();
+    let mut reader = master.try_clone().unwrap();
+    std::thread::spawn(move || {
+        let mut buf = vec![0u8; 65536];
+        while let Ok(n @ 1..) = reader.read(&mut buf) {
+            if tx.send(buf[..n].to_vec()).is_err() {
+                break;
+            }
         }
-    }
-    unsafe { libc::fcntl(master, libc::F_SETFL, libc::fcntl(master, libc::F_GETFL) | libc::O_NONBLOCK) };
+    });
 
     let mut term = Terminal::new(cols, rows).expect("terminal");
     term.set_scrollback_max_bytes(Some(0)).unwrap();
     term.resize(cols, rows, CELL_W, CELL_H).unwrap();
-    term.on_pty_write(move |_, data| write_pty(master, data)).unwrap();
+    let mut replies = master.try_clone().unwrap();
+    term.on_pty_write(move |_, data| {
+        let _ = replies.write_all(data);
+    })
+    .unwrap();
     term.on_size(move |_| {
-        Some(SizeReportSize { rows, columns: cols, cell_width: CELL_W, cell_height: CELL_H })
+        Some(SizeReportSize {
+            rows,
+            columns: cols,
+            cell_width: CELL_W,
+            cell_height: CELL_H,
+        })
     })
     .unwrap();
     term.on_color_scheme(move |_| match scheme.as_str() {
@@ -288,25 +322,32 @@ fn main() {
     term.set_kitty_image_storage_limit(Some(320 << 20)).unwrap();
     // Ghostty's default foreground; color queries get these colors.
     let bgv = u32::from_str_radix(&background, 16).unwrap_or(0);
-    term.set_default_fg_color(Some(Rgb { r: 0xff, g: 0xff, b: 0xff })).unwrap();
-    term.set_default_bg_color(Some(Rgb { r: (bgv >> 16) as u8, g: (bgv >> 8) as u8, b: bgv as u8 }))
-        .unwrap();
+    term.set_default_fg_color(Some(Rgb {
+        r: 0xff,
+        g: 0xff,
+        b: 0xff,
+    }))
+    .unwrap();
+    term.set_default_bg_color(Some(Rgb {
+        r: (bgv >> 16) as u8,
+        g: (bgv >> 8) as u8,
+        b: bgv as u8,
+    }))
+    .unwrap();
 
-    let mut alive = pump(&mut term, master, settle, timeout);
+    let mut alive = pump(&mut term, &output, settle, timeout);
     // `\,` inside keys waits for the screen to settle before going on.
     for key in &keys {
         for part in key.split("\\,") {
             if !alive {
                 break;
             }
-            write_pty(master, &unescape(part));
-            alive = pump(&mut term, master, settle, timeout);
+            let _ = master.write_all(&unescape(part));
+            alive = pump(&mut term, &output, settle, timeout);
         }
     }
     dump(&term, cols as usize).unwrap();
     dump_images(&term).unwrap();
-    unsafe {
-        libc::kill(pid, libc::SIGKILL);
-        libc::waitpid(pid, std::ptr::null_mut(), 0);
-    }
+    let _ = child.kill();
+    let _ = child.wait();
 }

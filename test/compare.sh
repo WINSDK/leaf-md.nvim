@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 file=$1 cols=${2:-80} rows=${3:-24}
 out=${OUT:-$here/out}
 mkdir -p "$out"
-name=$(basename "$file" .md)${TAG:+-$TAG}-${cols}x$rows${4:+-$(printf "%s" "$4" | cksum | cut -c1-6)}
+name=$(basename "$file" .md)${TAG:+-$TAG}-${cols}x$rows${4:+-$(printf "%s|%s" "$4" "${5:-}" | cksum | cut -c1-6)}
 home=$(mktemp -d)
 # A fresh home and environment, so neither reads settings, history or saved places.
 run() {

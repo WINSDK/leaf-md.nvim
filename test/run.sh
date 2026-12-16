@@ -1,6 +1,7 @@
 #!/bin/sh
 # Compares every case at several window sizes, then key presses: leaf's keys
-# against the plugin's Neovim keys. Exits 1 when any screen differs.
+# against the plugin's Neovim keys. Runs JOBS cases at a time (default: one per
+# CPU). Exits 1 when any screen differs.
 here=$(cd "$(dirname "$0")" && pwd)
 status=0
 # Remote images come from a local server.
@@ -8,16 +9,14 @@ status=0
 server=$!
 trap 'kill $server' EXIT
 sleep 1
-for file in "$here"/cases/*.md; do
-  for size in "80 24" "120 40" "40 30" "200 50"; do
-    "$here/compare.sh" "$file" $size || status=1
+# One case per line: file|cols|rows|leaf-keys|nvim-keys|tag|snap-options|rex-session
+cases() {
+  for file in "$here"/cases/*.md; do
+    for size in 80x24 120x40 40x30 200x50; do
+      echo "$(basename "$file")|${size%x*}|${size#*x}"
+    done
   done
-done
-long=$here/cases/long.md
-# file cols rows leaf-keys nvim-keys
-while IFS='|' read -r file cols rows leaf nvim; do
-  "$here/compare.sh" "$here/cases/$file" "$cols" "$rows" "$leaf" "$nvim" || status=1
-done <<'KEYS'
+  cat <<'KEYS'
 long.md|80|24|jjjjj|jjjjj
 long.md|80|24|jjjjj|5j
 long.md|80|24|jjjjjkk|5jkk
@@ -68,15 +67,14 @@ images.md|80|24|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<
 images.md|80|24|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<64;40;10M\,\e[<64;40;10M|\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<65;40;10M\,\e[<64;40;10M\,\e[<64;40;10M
 long.md|80|24|\e[<65;40;10M\,\e[<65;40;10M|\e[<65;40;10M\,\e[<65;40;10M
 KEYS
-# Colors: inside Rex (REX_SESSION set) leaf takes light or dark from the
-# background; outside it, from the color scheme report. Dark and light
-# backgrounds, with the report agreeing, disagreeing or missing.
-while IFS='|' read -r tag background scheme rex; do
-  for file in headings.md code.md quotes.md math.md; do
-    TAG=$tag SNAP="-b $background -S $scheme" REX_SESSION=$rex \
-      "$here/compare.sh" "$here/cases/$file" 80 24 || status=1
-  done
-done <<'THEMES'
+  # Colors: inside Rex (REX_SESSION set) leaf takes light or dark from the
+  # background; outside it, from the color scheme report. Dark and light
+  # backgrounds, with the report agreeing, disagreeing or missing.
+  while IFS='|' read -r tag background scheme rex; do
+    for file in headings.md code.md quotes.md math.md; do
+      echo "$file|80|24|||$tag|-b $background -S $scheme|$rex"
+    done
+  done <<'THEMES'
 dark-none|282c34|none|
 light|f5f5f0|light|
 light-none|f5f5f0|none|
@@ -86,4 +84,11 @@ rex-light|f5f5f0|light|pane
 rex-light-dark|f5f5f0|dark|pane
 rex-none|f5f5f0|none|pane
 THEMES
+}
+cases | xargs -d '\n' -n 1 -P "${JOBS:-$(nproc)}" sh -c '
+  IFS="|" read -r file cols rows leaf nvim tag snap rex <<CASE
+$1
+CASE
+  TAG=$tag SNAP=$snap REX_SESSION=$rex exec "$0/compare.sh" "$0/cases/$file" "$cols" "$rows" "$leaf" "$nvim"
+' "$here" || status=1
 exit $status

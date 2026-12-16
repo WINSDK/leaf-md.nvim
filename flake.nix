@@ -74,6 +74,7 @@
                 pkgs.python3
                 pkgs.curl
                 pkgs.gitMinimal
+                pkgs.findutils
               ];
               text = ''
                 export LEAF_CORE_LIB="''${LEAF_CORE_LIB:-${leafcore}/lib/${shlib}}"
