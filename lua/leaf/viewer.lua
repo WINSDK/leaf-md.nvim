@@ -26,6 +26,9 @@ M.config = {
   images = true,
   -- Milliseconds without a key in Insert mode before the reader redraws.
   typing_pause = 50,
+  -- Not in leaf: a reading cursor, a block in the margin on one row. `j` and
+  -- `k` move it; the page scrolls to keep it seen.
+  cursor = true,
 }
 
 -- viewer.rs `FALLBACK_INK` and `FALLBACK_PAPER`.
@@ -78,6 +81,8 @@ local function define_groups()
   vim.api.nvim_set_hl(0, "LeafDim", { fg = fg, ctermfg = ctermfg })
   -- The reader draws its own selection, the way leaf marks it.
   vim.api.nvim_set_hl(0, "LeafNoVisual", {})
+  local bar, ctermbar = theme.resolve(theme.heading_color())
+  vim.api.nvim_set_hl(0, "LeafCursor", { fg = bar, ctermfg = ctermbar })
 end
 
 --- viewer.rs `SELECTION`: selected text sits on color 8 in the text color.
@@ -166,6 +171,25 @@ local function apply_marks(state)
     vim.api.nvim_buf_set_extmark(buf, ns, PREFIX + 1, #line - 10, { end_col = #line, hl_group = "LeafDim" })
   end
   define_groups()
+end
+
+local cursor_ns = vim.api.nvim_create_namespace("leaf.cursor")
+
+--- The reading cursor on the window cursor's row: a block the size of
+--- Neovim's cursor in the margin, outside the column, where images can't cover it.
+--- It shows only while the reader has focus, as Neovim's own cursor does.
+local function draw_cursor(state)
+  vim.api.nvim_buf_clear_namespace(state.buf, cursor_ns, 0, -1)
+  local focused = vim.api.nvim_get_current_win() == state.win
+  if not (M.config.cursor and focused and state.left and state.left >= 2) then
+    return
+  end
+  local row = vim.api.nvim_win_get_cursor(state.win)[1] - 1
+  vim.api.nvim_buf_set_extmark(state.buf, cursor_ns, row, 0, {
+    virt_text = { { "█", "LeafCursor" } },
+    virt_text_pos = "overlay",
+    virt_text_win_col = state.left - 2,
+  })
 end
 
 --- The file's bytes as leaf reads them, or the buffer's text while it has
@@ -357,6 +381,7 @@ function M.draw(state, hold)
   end
   M.clamp(state)
   draw_footer(state)
+  draw_cursor(state)
   -- A new layout draws every figure again. The old ones stay until the new
   -- ones replace them, so the page does not flash empty while typing.
   for _, image in pairs(state.uploads) do
@@ -522,16 +547,60 @@ local function view_height(state)
   return math.max(state.screen_height - FOOTER_ROWS, 1)
 end
 
---- viewer.rs `scroll_by` in scroll mode, then `clamp_end`.
-local function scroll(state, delta)
-  local top = vim.fn.line("w0", state.win)
-  local max_top = math.max(state.height - view_height(state), 0) + 1
-  top = math.max(1, math.min(top + delta, max_top))
+--- Puts the view at `top` and the window cursor on `lnum`, then draws what
+--- moved with them.
+local function show(state, top, lnum)
   vim.api.nvim_win_call(state.win, function()
-    vim.fn.winrestview({ topline = top, lnum = top })
+    vim.fn.winrestview({ topline = top, lnum = lnum })
   end)
+  draw_cursor(state)
   draw_footer(state)
   redraw_figures(state)
+end
+
+--- viewer.rs `scroll_by` in scroll mode, then `clamp_end`. With the reading
+--- cursor, it stays on its row while that row is in view; `carry` moves it
+--- with the page, as `<C-d>` does in Neovim.
+local function scroll(state, delta, carry)
+  local old = vim.fn.line("w0", state.win)
+  local max_top = math.max(state.height - view_height(state), 0) + 1
+  local top = math.max(1, math.min(old + delta, max_top))
+  local lnum = top
+  if M.config.cursor then
+    lnum = vim.api.nvim_win_get_cursor(state.win)[1] + (carry and top - old or 0)
+    local last = math.min(top + view_height(state) - 1, state.height)
+    lnum = math.max(math.max(top, PREFIX + 1), math.min(lnum, last))
+  end
+  show(state, top, lnum)
+end
+
+--- `<C-d>` and `<C-u>` as Neovim has them: the page and the cursor move the
+--- same rows, the cursor alone once the page can't. A count sets the rows for
+--- later ones, as it sets 'scroll'.
+local function half_page(state, direction)
+  if vim.v.count > 0 then
+    state.scroll = vim.v.count
+  end
+  local view = view_height(state)
+  local rows = direction * (state.scroll or math.floor(view / 2))
+  local max_top = math.max(state.height - view, 0) + 1
+  local top = math.max(1, math.min(vim.fn.line("w0", state.win) + rows, max_top))
+  local lnum = vim.api.nvim_win_get_cursor(state.win)[1] + rows
+  lnum = math.max(math.max(top, PREFIX + 1), math.min(lnum, top + view - 1, state.height))
+  show(state, top, lnum)
+end
+
+--- Moves the reading cursor `delta` rows, and the page only as far as it
+--- takes to keep the cursor in view.
+local function move_cursor(state, delta)
+  local view = view_height(state)
+  local lnum = vim.api.nvim_win_get_cursor(state.win)[1] + delta
+  lnum = math.max(PREFIX + 1, math.min(lnum, state.height))
+  local top = vim.fn.line("w0", state.win)
+  -- On the first row the view starts at the top, padding row included.
+  top = math.max(math.min(top, lnum > PREFIX + 1 and lnum or 1), lnum - view + 1)
+  top = math.max(1, math.min(top, math.max(state.height - view, 0) + 1))
+  show(state, top, lnum)
 end
 
 --- viewer.rs `screen_step`.
@@ -847,9 +916,19 @@ local function set_keys(state)
   local function map(lhs, fn)
     vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true, silent = true })
   end
-  local function by(rows)
+  local function by(rows, carry)
     return function()
-      scroll(state, rows() * vim.v.count1)
+      scroll(state, rows() * vim.v.count1, carry)
+    end
+  end
+  -- Line keys move the reading cursor when there is one, else the page.
+  local function line_by(rows)
+    return function()
+      if M.config.cursor then
+        move_cursor(state, rows() * vim.v.count1)
+      else
+        scroll(state, rows() * vim.v.count1)
+      end
     end
   end
   local one = function()
@@ -861,32 +940,47 @@ local function set_keys(state)
   local screen = function()
     return screen_step(state)
   end
-  for _, lhs in ipairs({ "j", "<Down>", "<C-e>", "<C-n>" }) do
-    map(lhs, by(one))
+  local up = function()
+    return -1
   end
-  for _, lhs in ipairs({ "k", "<Up>", "<C-y>", "<C-p>" }) do
-    map(lhs, by(function()
-      return -1
-    end))
+  for _, lhs in ipairs({ "j", "<Down>", "<C-n>" }) do
+    map(lhs, line_by(one))
   end
-  map("<C-d>", by(half))
-  map("<C-u>", by(function()
-    return -half()
-  end))
+  for _, lhs in ipairs({ "k", "<Up>", "<C-p>" }) do
+    map(lhs, line_by(up))
+  end
+  map("<C-e>", by(one))
+  map("<C-y>", by(up))
+  map("<C-d>", function()
+    if M.config.cursor then
+      half_page(state, 1)
+    else
+      by(half)()
+    end
+  end)
+  map("<C-u>", function()
+    if M.config.cursor then
+      half_page(state, -1)
+    else
+      by(function()
+        return -half()
+      end)()
+    end
+  end)
   for _, lhs in ipairs({ "<C-f>", "<Space>", "<PageDown>" }) do
-    map(lhs, by(screen))
+    map(lhs, by(screen, true))
   end
   for _, lhs in ipairs({ "<C-b>", "<PageUp>" }) do
     map(lhs, by(function()
       return -screen()
-    end))
+    end, true))
   end
-  map("gg", function()
-    scroll(state, -math.huge)
-  end)
-  map("G", function()
-    scroll(state, math.huge)
-  end)
+  map("gg", line_by(function()
+    return -math.huge
+  end))
+  map("G", line_by(function()
+    return math.huge
+  end))
   -- The reading column, as leaf's `<`, `>` and `=`.
   map("<", function()
     set_width(state, math.max(math.max(state.column - WIDTH_STEP, 0), MIN_WIDTH))
@@ -1041,6 +1135,17 @@ function M.open(saved, history)
       end
     end,
   })
+  vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
+    group = state.group,
+    callback = function()
+      -- On WinLeave the reader is still the current window.
+      vim.schedule(function()
+        if vim.api.nvim_buf_is_valid(state.buf) then
+          draw_cursor(state)
+        end
+      end)
+    end,
+  })
   vim.api.nvim_create_autocmd("WinScrolled", {
     group = state.group,
     callback = function()
@@ -1080,6 +1185,7 @@ function M.open(saved, history)
         set_selection(state, nil)
       end
       state.visual = mode == "v" or mode == "V"
+      draw_cursor(state)
     end,
   })
   -- leaf drops its notice at the next key; mouse events don't count.
@@ -1120,6 +1226,9 @@ function M.open(saved, history)
   })
 
   M.draw(state)
+  if M.config.cursor then
+    move_cursor(state, 0)
+  end
   sync_cursor()
   theme.query(function()
     if vim.api.nvim_buf_is_valid(state.buf) then

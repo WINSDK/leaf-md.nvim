@@ -280,6 +280,9 @@ fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
         "hi Normal guifg=NONE guibg=NONE ctermfg=NONE ctermbg=NONE",
         "-c",
         "runtime plugin/leaf.lua",
+        // leaf has no reading cursor.
+        "-c",
+        "lua require('leaf').setup({ cursor = false })",
         "-c",
         "Leaf",
     ];

@@ -2,7 +2,8 @@ local M = {}
 
 --- Options: `max_width`, the reading column's width (leaf's `reader.max_width`);
 --- `images`, Kitty graphics on or off; `typing_pause`, milliseconds without a
---- key in Insert mode before the reader redraws.
+--- key in Insert mode before the reader redraws; `cursor`, a reading cursor
+--- that `j` and `k` move.
 function M.setup(opts)
   local viewer = require("leaf.viewer")
   viewer.config = vim.tbl_extend("force", viewer.config, opts or {})

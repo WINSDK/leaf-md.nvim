@@ -92,6 +92,9 @@ require("leaf").setup({
   images = true,
   -- Milliseconds without a key in Insert mode before the reader redraws.
   typing_pause = 50,
+  -- A reading cursor: a block in the margin on one row.
+  -- j and k move it, and the page scrolls to keep it in view.
+  cursor = true,
 })
 ```
 
