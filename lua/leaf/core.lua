@@ -14,6 +14,7 @@ ffi.cdef([[
   void leaf_doc_close(uint32_t id);
   char *leaf_doc_markdown(uint32_t id);
   char *leaf_image_size(uint32_t id, const char *href, size_t len);
+  char *leaf_doc_source(uint32_t id, const char *href, size_t len);
   char *leaf_figure(uint32_t id, const char *args, size_t len);
   void leaf_remote(const char *url, size_t url_len, const char *bytes, size_t len);
 ]])
@@ -125,6 +126,11 @@ function M.doc_close(id)
 end
 
 --- `{ width, height }` in pixels, or nil.
+--- The Markdown an image or Mermaid diagram href came from, or "".
+function M.doc_source(id, href)
+  return take(lib.leaf_doc_source(id, href, #href))
+end
+
 function M.image_size(id, href)
   return vim.json.decode(take(lib.leaf_image_size(id, href, #href)), { luanil = { object = true } })
 end

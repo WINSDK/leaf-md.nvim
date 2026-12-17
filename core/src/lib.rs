@@ -265,6 +265,15 @@ pub extern "C" fn leaf_doc_markdown(id: u32) -> *mut c_char {
     DOCS.with_borrow(|docs| give(docs.get(&id).map(|d| d.markdown.clone()).unwrap_or_default()))
 }
 
+/// The Markdown an image or Mermaid diagram `href` came from, or "".
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn leaf_doc_source(id: u32, href: *const u8, len: usize) -> *mut c_char {
+    let href = unsafe { text(href, len) };
+    DOCS.with_borrow(|docs| {
+        give(docs.get(&id).and_then(|doc| doc.source(href)).unwrap_or_default().to_owned())
+    })
+}
+
 /// `[width, height]` in pixels of the image `href` names, or `null`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn leaf_image_size(id: u32, href: *const u8, len: usize) -> *mut c_char {

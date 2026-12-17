@@ -1,0 +1,51 @@
+00|Before the diagram.                                                             |
+  0-5 fg=ffffff bg=282c34
+  7-9 fg=ffffff bg=282c34
+  11-18 fg=ffffff bg=282c34
+01|```mermaid                                                                      |
+  0-9 fg=ffffff bg=282c34
+02|graph LR                                                                        |
+  0-4 fg=ffffff bg=282c34
+  6-7 fg=ffffff bg=282c34
+03|  A-->B                                                                         |
+  2-6 fg=ffffff bg=282c34
+04|```                                                                             |
+  0-2 fg=ffffff bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|                                                                                |
+14|  Before the diagram.                                                           |
+  2-7 fg=ffffff bg=282c34
+  9-11 fg=ffffff bg=282c34
+  13-20 fg=ffffff bg=282c34
+15|                                                                                |
+16|                                                                                |
+17|                                                                                |
+18|                                                                                |
+19|                                                                                |
+20|                                                                                |
+21|                                                                                |
+22|                                       0%                                       |
+  39-40 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 0,0
+image at 30,17 cells 20x4 px 160x64 source 0,0 160x64 of 160x64 z=0 pixels=93e186dd0165c143

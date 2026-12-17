@@ -1,0 +1,82 @@
+00|| Formula | Meaning |                                                           |
+  0-0 fg=ffffff bg=282c34
+  2-8 fg=ffffff bg=282c34
+  10-10 fg=ffffff bg=282c34
+  12-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+01||---|---|                                                                       |
+  0-8 fg=ffffff bg=282c34
+02|| $E = mc^2$ | energy |                                                         |
+  0-0 fg=ffffff bg=282c34
+  2-3 fg=ffffff bg=282c34
+  5-5 fg=ffffff bg=282c34
+  7-11 fg=ffffff bg=282c34
+  13-13 fg=ffffff bg=282c34
+  15-20 fg=ffffff bg=282c34
+  22-22 fg=ffffff bg=282c34
+03|| $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ | a sum |                               |
+  0-0 fg=ffffff bg=282c34
+  2-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+  22-38 fg=ffffff bg=282c34
+  40-40 fg=ffffff bg=282c34
+  42-42 fg=ffffff bg=282c34
+  44-46 fg=ffffff bg=282c34
+  48-48 fg=ffffff bg=282c34
+04|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|                                                                                |
+14|  ┌───────────────┬───────┐                                                     |
+  2-26 fg=666666 bg=282c34
+15|  │Formula        │Meaning│                                                     |
+  2-2 fg=666666 bg=282c34
+  3-9 fg=ffffff bg=282c34 b
+  18-18 fg=666666 bg=282c34
+  19-25 fg=ffffff bg=282c34 b
+  26-26 fg=666666 bg=282c34
+16|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+17|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+18|  │               │energy │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-24 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+19|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+20|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+21|                                                                                |
+22|                                       12%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 0,0
+image at 3,17 cells 9x2 px 72x32 source 0,0 72x32 of 72x32 z=0 pixels=1734fb899d76deca
+image at 3,20 cells 15x1 px 120x16 source 0,0 120x16 of 120x16 z=0 pixels=f6f53e74b543e9bb

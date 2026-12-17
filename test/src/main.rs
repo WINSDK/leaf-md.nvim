@@ -204,6 +204,16 @@ fn own() -> Vec<Own> {
         // A link under the mouse is marked, with focus in the reader or beside it.
         o("hover-link", "links.md", 80, 24, PLAIN, &hover(9, 6)),
         o("hover-link-beside", "links.md", 120, 30, SPLIT, &hover(70, 6)),
+        // A table, or a block with math, an image or a diagram, shows its
+        // Markdown while the Visual cursor is in it, and y copies that Markdown.
+        o("reveal-table", "math2.md", 80, 24, PLAIN, r"/Formula\rV"),
+        o("reveal-table-leave", "math2.md", 80, 24, PLAIN, r"/Formula\rV\e"),
+        o("reveal-table-copy", "math2.md", 80, 24, PLAIN, r"/Formula\rVjjjy:new\rp"),
+        o("reveal-list-math", "math2.md", 80, 24, PLAIN, r"/A list\rV"),
+        o("reveal-mermaid", "mermaid.md", 80, 24, PLAIN, r"/Before\rvjjj"),
+        o("reveal-mermaid-copy", "mermaid.md", 80, 24, PLAIN, r"/Before\rVjjjjjjy:new\rp"),
+        o("reveal-image-copy", "images.md", 80, 24, PLAIN, r"/A wide\rVjjjy:new\rp"),
+        o("reveal-display-math", "math.md", 80, 24, PLAIN, r"/Inline\rVjj"),
         o("select-after-w", "basic.md", 80, 24, PLAIN, "jjjwwwv"),
         o("select-after-escape", "basic.md", 80, 24, PLAIN, r"/italic\rve\ev"),
         // A drag is Neovim's: Visual mode from the press, still on after release.

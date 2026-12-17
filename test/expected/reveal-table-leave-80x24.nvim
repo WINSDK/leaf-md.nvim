@@ -1,0 +1,71 @@
+00|  Heading with        math                                                      |
+  2-8 fg=81a2be bg=282c34 b
+  10-13 fg=81a2be bg=282c34 b
+  22-25 fg=81a2be bg=282c34 b
+01|                                                                                |
+02|  ┌───────────────┬───────┐                                                     |
+  2-26 fg=666666 bg=282c34
+03|█ │Formula        │Meaning│                                                     |
+  0-0 fg=ffffff bg=282c34
+  2-2 fg=666666 bg=282c34
+  3-9 fg=ffffff bg=282c34 b
+  18-18 fg=666666 bg=282c34
+  19-25 fg=ffffff bg=282c34 b
+  26-26 fg=666666 bg=282c34
+04|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+05|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+06|  │               │energy │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-24 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+07|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+08|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+09|  │               │a sum  │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-19 fg=ffffff bg=282c34
+  21-23 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+10|  └───────────────┴───────┘                                                     |
+  2-26 fg=666666 bg=282c34
+11|                                                                                |
+12|  -                                                                             |
+  2-2 fg=666666 bg=282c34
+13|    A list item with      inline                                                |
+  4-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34
+  11-14 fg=ffffff bg=282c34
+  16-19 fg=ffffff bg=282c34
+  26-31 fg=ffffff bg=282c34
+14|                                                                                |
+15|  - Display math in a list:                                                     |
+  2-2 fg=666666 bg=282c34
+  4-10 fg=ffffff bg=282c34
+  12-15 fg=ffffff bg=282c34
+  17-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+  22-26 fg=ffffff bg=282c34
+16|                                                                                |
+17|                                                                                |
+18|                                                                                |
+19|                                                                                |
+20|                                                                                |
+21|                                                                                |
+22|                                       15%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor hidden
+image at 15,0 cells 6x1 px 48x16 source 0,0 48x16 of 48x16 z=0 pixels=23774fc8f134a487
+image at 21,12 cells 4x2 px 32x32 source 0,0 32x32 of 32x32 z=0 pixels=1032c51a22543aff
+image at 3,5 cells 9x2 px 72x32 source 0,0 72x32 of 72x32 z=0 pixels=1734fb899d76deca
+image at 3,8 cells 15x2 px 120x32 source 0,0 120x32 of 120x32 z=0 pixels=0afb884e1cfbcfdb
+image at 33,17 cells 15x4 px 120x64 source 0,0 120x64 of 120x64 z=0 pixels=fdcbd0122e7484de

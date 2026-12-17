@@ -1,0 +1,47 @@
+00|A wide picture:                                                                 |
+  0-0 fg=ffffff bg=282c34
+  2-5 fg=ffffff bg=282c34
+  7-14 fg=ffffff bg=282c34
+01|![wide](images/wide.png)                                                        |
+  0-23 fg=ffffff bg=282c34
+02|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+03|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+04|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|                                                                                |
+14|                                                                                |
+15|                                                                                |
+16|                                                                                |
+17|                                                                                |
+18|                                                                                |
+19|                                                                                |
+20|                                                                                |
+21|                                                                                |
+22|                                       10%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 0,0
+image at 2,14 cells 76x7 px 608x112 source 0,0 608x110 of 608x110 z=0 pixels=725854b91ff71d71

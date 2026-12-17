@@ -86,7 +86,10 @@ fn data_uri(href: &str) -> Option<Vec<u8>> {
     }
 }
 
-fn localize<'a>(markdown: &'a str, dir: &Path) -> (Cow<'a, str>, Vec<Image>) {
+/// The Markdown each figure came from, by the href the layout sees.
+type Sources = HashMap<String, String>;
+
+fn localize<'a>(markdown: &'a str, dir: &Path, sources: &mut Sources) -> (Cow<'a, str>, Vec<Image>) {
     if !markdown.contains("![") && !markdown.contains('<') {
         return (Cow::Borrowed(markdown), Vec::new());
     }
@@ -111,8 +114,12 @@ fn localize<'a>(markdown: &'a str, dir: &Path) -> (Cow<'a, str>, Vec<Image>) {
     for (event, range) in Parser::new_ext(markdown, MARKDOWN).into_offset_iter() {
         match event {
             Event::Start(Tag::Image { dest_url, .. }) => {
+                let source = markdown[range.clone()].to_owned();
                 if let Some(src) = id(&dest_url) {
+                    sources.insert(src.clone(), source);
                     edits.push((range, format!("![]({src})")));
+                } else {
+                    sources.insert(dest_url.into_string(), source);
                 }
             }
             Event::Html(html) | Event::InlineHtml(html) if IMG_SRC.is_match(&html) => {
@@ -128,7 +135,7 @@ fn localize<'a>(markdown: &'a str, dir: &Path) -> (Cow<'a, str>, Vec<Image>) {
     (splice(markdown, edits), images)
 }
 
-fn diagrams(markdown: &str) -> (Cow<'_, str>, Vec<Diagram>) {
+fn diagrams<'a>(markdown: &'a str, sources: &mut Sources) -> (Cow<'a, str>, Vec<Diagram>) {
     if !markdown.contains("```") && !markdown.contains("~~~") {
         return (Cow::Borrowed(markdown), Vec::new());
     }
@@ -143,10 +150,9 @@ fn diagrams(markdown: &str) -> (Cow<'_, str>, Vec<Diagram>) {
     let mut edits = Vec::new();
     for ((range, _), diagram) in blocks.into_iter().zip(drawn) {
         let Some(diagram) = diagram else { continue };
-        edits.push((
-            range,
-            format!("\n![]({})\n", image_href(&format!("{DIAGRAM}{}", found.len()))),
-        ));
+        let href = image_href(&format!("{DIAGRAM}{}", found.len()));
+        sources.insert(href.clone(), markdown[range.clone()].trim_end().to_owned());
+        edits.push((range, format!("\n![]({href})\n")));
         found.push(diagram);
     }
     (splice(markdown, edits), found)
@@ -312,6 +318,7 @@ pub struct Document {
     pub markdown: String,
     images: Vec<Image>,
     diagrams: Vec<Diagram>,
+    sources: Sources,
     formulas: RefCell<HashMap<String, Option<Formula>>>,
     sizes: RefCell<HashMap<usize, Option<(u32, u32)>>>,
 }
@@ -319,9 +326,10 @@ pub struct Document {
 impl Document {
     /// markdown.rs `document`, from after `math::normalize`.
     pub fn new(normalized: &str, dir: &Path, draw_diagrams: bool) -> Self {
-        let (markdown, images) = localize(normalized, dir);
+        let mut sources = Sources::new();
+        let (markdown, images) = localize(normalized, dir, &mut sources);
         let (markdown, diagrams) = if draw_diagrams {
-            let (m, d) = diagrams(&markdown);
+            let (m, d) = diagrams(&markdown, &mut sources);
             (m.into_owned(), d)
         } else {
             (markdown.into_owned(), Vec::new())
@@ -330,9 +338,15 @@ impl Document {
             markdown,
             images,
             diagrams,
+            sources,
             formulas: RefCell::default(),
             sizes: RefCell::default(),
         }
+    }
+
+    /// The Markdown an image or diagram href came from.
+    pub fn source(&self, href: &str) -> Option<&str> {
+        self.sources.get(href).map(String::as_str)
     }
 
     fn image(&self, id: &str) -> Option<(usize, &Image)> {

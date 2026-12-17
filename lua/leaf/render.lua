@@ -1468,12 +1468,31 @@ function M.layout(markdown, width, opts)
     max_image_rows = opts.max_image_rows or 28,
     quote_depth = 0,
   }, Ctx)
-  for _, pair in ipairs(parse_with_offsets(markdown, true, ctx.link_urls)) do
+  -- Not in leaf: each top-level block's rows, and the blocks in
+  -- `opts.revealed` laid out as the Markdown they came from.
+  ctx.laid.blocks = {}
+  local found = parse_with_offsets(markdown, true, ctx.link_urls)
+  for i, pair in ipairs(found) do
     local node = pair[1]
     if spaced_above(node) then
       ctx:blank()
     end
-    ctx:block(node, 0, width)
+    local first = #ctx.laid.rows
+    if opts.revealed and opts.revealed[i] then
+      local stop = found[i + 1] and found[i + 1][2] or #markdown
+      local source = markdown:sub(pair[2] + 1, stop):gsub("%s+$", "")
+      local function original(href)
+        return opts.original and opts.original(href)
+      end
+      local scheme = IMAGE_SCHEME:gsub("%-", "%%-")
+      -- A diagram's image stands on lines of its own that the core added.
+      source = source:gsub("\n?!%[%]%((" .. scheme .. "mermaid%-%d+)%)\n?", original)
+      source = source:gsub("!%[%]%((" .. scheme .. "[^)]+)%)", original)
+      ctx:code(source, "markdown", nil, 0, width)
+    else
+      ctx:block(node, 0, width)
+    end
+    ctx.laid.blocks[i] = { first = first, last = #ctx.laid.rows - 1, kind = node.kind }
     ctx:blank()
   end
   return ctx.laid

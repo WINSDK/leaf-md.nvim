@@ -450,10 +450,18 @@ function M.draw(state, hold, follow)
       return size and { pixels = size } or nil
     end
   end
+  local doc = state.doc
   local laid = render.layout(markdown, column, {
     colors = render.uniform(theme.heading_color()),
     image_sizes = image_sizes,
     cell = theme.cell,
+    revealed = state.revealed,
+    -- The core rewrote images and diagrams; revealed blocks show what the
+    -- Markdown had.
+    original = function(href)
+      local source = doc and core.doc_source(doc, href) or ""
+      return source ~= "" and source or nil
+    end,
   })
   state.laid = laid
   local old_looks = state.looks
@@ -1110,6 +1118,104 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
   end,
 })
 
+--- A block with figures or a table: Visual mode shows its Markdown, so the
+--- selection and `y` take the Markdown, as it would paste elsewhere.
+local function revealable(state, block)
+  if block.kind == "Table" then
+    return true
+  end
+  for _, figure in ipairs(state.laid.figures) do
+    if figure.top >= block.first and figure.top <= block.last then
+      return true
+    end
+  end
+  return false
+end
+
+--- Lays the page out after `change`, and moves the cursor and the Visual
+--- mode start by the rows the layout gained or lost above them. A position in
+--- the rows that changed goes to the first of them that has the first word of
+--- its row, as a table row and its Markdown share their first cell.
+local function relayout(state, change)
+  local mode = vim.fn.mode()
+  local anchor = vim.fn.getpos("v")
+  local cursor = vim.api.nvim_win_get_cursor(state.win)
+  local before = vim.api.nvim_buf_get_lines(state.buf, 0, -1, false)
+  local old = state.looks
+  change()
+  M.draw(state, true)
+  local first, last = changed_rows(old, state.looks)
+  if not first then
+    return
+  end
+  local delta = #state.looks - #old
+  local left = state.left or 0
+  local function map(lnum, col)
+    local row = lnum - 1 - PREFIX
+    if row < first then
+      return lnum, col
+    elseif row > last - delta then
+      return lnum + delta, col
+    end
+    local lines = vim.api.nvim_buf_get_lines(state.buf, PREFIX + first, PREFIX + last + 1, false)
+    local word = (before[lnum] or ""):match("[%w_]+")
+    local n = 1
+    for i, line in ipairs(lines) do
+      if word and line:find(word, 1, true) then
+        n = i
+        break
+      end
+    end
+    -- Past a revealed block's bar, on its first character of Markdown.
+    local bar = (lines[n] or ""):match("^%s*┃ ?")
+    return PREFIX + first + n, bar and #bar or left
+  end
+  local cl, cc = map(cursor[1], cursor[2])
+  state.relaying = true
+  if mode == "v" or mode == "V" then
+    local al, ac = map(anchor[2], anchor[3] - 1)
+    vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
+    vim.api.nvim_win_set_cursor(state.win, { al, ac })
+    vim.cmd.normal({ mode, bang = true })
+  end
+  vim.api.nvim_win_set_cursor(state.win, { cl, cc })
+  if mode == "v" or mode == "V" then
+    local selection = visual_selection(state)
+    selection.visual = true
+    set_selection(state, selection)
+  end
+  state.relaying = false
+end
+
+--- Reveals the block under the Visual mode cursor; out of Visual mode, lays
+--- the revealed blocks out as the reader shows them again, one at a time, so
+--- each move of the cursor follows one block.
+local function reveal_blocks(state)
+  if state.relaying or not state.laid.blocks then
+    return
+  end
+  local mode = vim.fn.mode()
+  if mode == "v" or mode == "V" then
+    local row = vim.api.nvim_win_get_cursor(state.win)[1] - 1 - PREFIX
+    for i, block in ipairs(state.laid.blocks) do
+      if row >= block.first and row <= block.last then
+        if not state.revealed[i] and revealable(state, block) then
+          relayout(state, function()
+            state.revealed[i] = true
+          end)
+        end
+        return
+      end
+    end
+  elseif mode == "n" then
+    for i in pairs(state.revealed) do
+      relayout(state, function()
+        state.revealed[i] = nil
+      end)
+    end
+  end
+end
+
 local function set_keys(state)
   local buf = state.buf
   local function map(lhs, fn, modes)
@@ -1210,11 +1316,12 @@ local function set_keys(state)
   end)
   -- `y` copies the page text, as leaf's drag does, and keeps it marked.
   vim.keymap.set("x", "y", function()
-    local selection = visual_selection(state)
+    -- Copied before Visual mode ends: ending it lays revealed blocks out
+    -- again, and the selection's offsets are in this layout.
+    set_selection(state, visual_selection(state))
+    copy(state)
     -- Only the <Esc>: feedkeys with "x" would also run the keys typed after y.
     vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
-    set_selection(state, selection)
-    copy(state)
     -- Neovim takes the marks away after y.
     set_selection(state, nil)
   end, { buffer = buf, silent = true })
@@ -1308,6 +1415,8 @@ function M.open(saved, history)
     history = history or { back = {}, forward = {} },
     uploads = {},
     stale = {},
+    -- Top-level blocks Visual mode shows as Markdown.
+    revealed = {},
     placed = {},
   }
   for _, name in ipairs(SAVED) do
@@ -1404,6 +1513,7 @@ function M.open(saved, history)
       end
       state.visual = mode == "v" or mode == "V"
       draw_cursor(state)
+      reveal_blocks(state)
     end,
   })
   -- leaf drops its notice at the next key; mouse events don't count.
