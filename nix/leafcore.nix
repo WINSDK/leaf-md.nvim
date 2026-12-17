@@ -11,18 +11,16 @@ rustPlatform.buildRustPackage {
   pname = manifest.package.name;
   version = manifest.package.version;
 
-  src = lib.fileset.toSource {
-    root = ../core;
-    fileset = lib.fileset.unions [
-      ../core/Cargo.toml
-      ../core/Cargo.lock
-      ../core/build.rs
-      ../core/src
-      ../core/vendor
-    ];
-  };
-
-  cargoLock.lockFile = ../core/Cargo.lock;
+  src = import ./workspace-src.nix { inherit lib; };
+  cargoLock = import ./cargo-lock.nix;
+  cargoBuildFlags = [
+    "-p"
+    "leafcore"
+  ];
+  cargoTestFlags = [
+    "-p"
+    "leafcore"
+  ];
 
   # `cargo install` skips cdylib-only crates; install the shared library directly.
   installPhase = ''
