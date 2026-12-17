@@ -2,24 +2,32 @@
 01|  ┃ | Name | Kind | Notes |                                                     |
   2-2 fg=666666 bg=282c34
   4-4 fg=666666 bg=4f5258
-  6-9 fg=ffffff bg=282c34
-  11-11 fg=666666 bg=282c34
-  13-16 fg=ffffff bg=282c34
-  18-18 fg=666666 bg=282c34
-  20-24 fg=ffffff bg=282c34
-  26-26 fg=666666 bg=282c34
+  5-5 bg=4f5258
+  6-9 fg=ffffff bg=4f5258
+  10-10 bg=4f5258
+  11-11 fg=666666 bg=4f5258
+  12-12 bg=4f5258
+  13-16 fg=ffffff bg=4f5258
+  17-17 bg=4f5258
+  18-18 fg=666666 bg=4f5258
+  19-19 bg=4f5258
+  20-24 fg=ffffff bg=4f5258
+  25-25 bg=4f5258
+  26-26 fg=666666 bg=4f5258
 02|  ┃ |:-----|:----:|------:|                                                     |
-  2-2 fg=666666 bg=282c34
-  4-4 fg=666666 bg=282c34
-  5-10 fg=ffffff bg=282c34
-  11-11 fg=666666 bg=282c34
-  12-17 fg=ffffff bg=282c34
-  18-18 fg=666666 bg=282c34
-  19-25 fg=ffffff bg=282c34
-  26-26 fg=666666 bg=282c34
+  2-2 fg=666666 bg=4f5258
+  3-3 bg=4f5258
+  4-4 fg=666666 bg=4f5258
+  5-10 fg=ffffff bg=4f5258
+  11-11 fg=666666 bg=4f5258
+  12-17 fg=ffffff bg=4f5258
+  18-18 fg=666666 bg=4f5258
+  19-25 fg=ffffff bg=4f5258
+  26-26 fg=666666 bg=4f5258
 03|  ┃ | leaf | reader | reads *Markdown* |                                        |
-  2-2 fg=666666 bg=282c34
-  4-4 fg=666666 bg=282c34
+  2-2 fg=666666 bg=4f5258
+  3-3 bg=4f5258
+  4-4 fg=666666 bg=4f5258
   6-9 fg=ffffff bg=282c34
   11-11 fg=666666 bg=282c34
   13-18 fg=ffffff bg=282c34
@@ -139,4 +147,4 @@
 22|                                       0%                                       |
   39-40 fg=666666 bg=282c34
 23|                                                                                |
-cursor shown at 4,1
+cursor shown at 4,3

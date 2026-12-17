@@ -138,9 +138,10 @@ reading cursor, and with leaf's `max_width` of 76.
   terminal cursor shows the end that moves, `y` copies with no message, and
   scroll keys stop at the end of the page. `y` copies the page text, as
   leaf's drag does.
-- In Visual mode a top-level H1, or a block with a table, math, an image or a diagram,
-  shows its Markdown while the cursor is in it, until Visual mode ends, so
-  `y` copies Markdown that pastes elsewhere as it was written.
+- In Visual mode a top-level H1, or a block with a table, math, an image or a
+  diagram, shows its Markdown while the selection covers it, so `y` copies
+  Markdown that pastes elsewhere as it was written. The view keeps its top
+  row; the page may then show past its end, which leaf never does.
 - In Normal mode the hidden cursor stays at the start of the text, so a
   motion like `w` can't move it out of sight; `v` starts where the reading
   cursor shows. The reading cursor takes Neovim's cursor color.

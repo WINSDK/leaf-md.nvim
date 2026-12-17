@@ -941,8 +941,10 @@ local function in_window(state)
 end
 
 local function set_mouse(state)
+  -- In Visual mode too: a click there starts a new selection, and a drag ends
+  -- in Visual mode.
   local function map(lhs, fn)
-    vim.keymap.set("n", lhs, function()
+    vim.keymap.set({ "n", "x" }, lhs, function()
       if not in_window(state) then
         vim.api.nvim_feedkeys(vim.keycode(lhs), "n", false)
         return
@@ -981,8 +983,14 @@ local function set_mouse(state)
     native("<LeftRelease>")
     state.pressed = false
     vim.schedule(function()
-      if vim.fn.mode() == "n" and vim.api.nvim_get_current_win() == state.win then
+      if vim.api.nvim_get_current_win() ~= state.win then
+        return
+      end
+      local mode = vim.fn.mode()
+      if mode == "n" then
         to_text(state)
+      elseif mode == "v" or mode == "V" then
+        reveal_blocks(state)
       end
     end)
     if state.clicked then
@@ -1139,9 +1147,9 @@ end
 
 --- Lays the page out after `change`, and moves the cursor and the Visual
 --- mode start by the rows the layout gained or lost above them. A position in
---- the rows that changed goes to the first of them that has the first word of
---- its row, as a table row and its Markdown share their first cell, or else
---- the same share of the way down.
+--- the rows that changed goes to the same share of the way down, or to the
+--- row nearest that which has the first word of its row, as a table row and
+--- its Markdown share their first cell.
 local function relayout(state, change)
   local mode = vim.fn.mode()
   local anchor = vim.fn.getpos("v")
@@ -1169,18 +1177,22 @@ local function relayout(state, change)
     -- With no word to find, as on a table's border, the same share of the way
     -- down the rows.
     local old_rows = last - delta - first + 1
-    local n = math.min(math.floor((row - first) * #lines / math.max(old_rows, 1)) + 1, #lines)
-    for i, line in ipairs(lines) do
-      if word and line:find(word, 1, true) then
-        n = i
-        break
+    local guess = math.min(math.floor((row - first) * #lines / math.max(old_rows, 1)) + 1, #lines)
+    local n = guess
+    if word then
+      local best
+      for i, line in ipairs(lines) do
+        if line:find("%f[%w_]" .. word .. "%f[^%w_]") and (not best or math.abs(i - guess) < math.abs(best - guess)) then
+          best = i
+        end
       end
+      n = best or guess
     end
     -- Past a revealed block's bar, on its first character of Markdown.
     local bar = (lines[n] or ""):match("^%s*┃ ?")
     return PREFIX + first + n, bar and #bar or left
   end
-  local cl, cc = map(cursor[1], cursor[2])
+  local cl, cc = map(cursor[1], math.max(cursor[2], state.left or 0))
   state.relaying = true
   if mode == "v" or mode == "V" then
     local al, ac = map(anchor[2], anchor[3] - 1)
@@ -1189,8 +1201,14 @@ local function relayout(state, change)
     vim.cmd.normal({ mode, bang = true })
   end
   vim.api.nvim_win_set_cursor(state.win, { cl, cc })
-  -- The view keeps its top row; only the rows below the block move.
+  -- The view keeps its top row; only the rows below the block move. A drag
+  -- keeps the cursor's row instead: the mouse stays on the same text, or a
+  -- block that shrank would leave the mouse below it, drop out of the
+  -- selection, grow back under the mouse, and so on.
   local tl = map(top, 0)
+  if state.pressed then
+    tl = math.max(cl - (cursor[1] - top), 1)
+  end
   vim.api.nvim_win_call(state.win, function()
     vim.fn.winrestview({ topline = tl })
   end)
@@ -1221,7 +1239,10 @@ function reveal_blocks(state)
       local index, reveal
       for i, block in ipairs(state.laid.blocks) do
         local inside = block.last >= from and block.first <= to
-        if state.revealed[i] and not inside then
+        -- A drag only reveals, till release: a block that shrank where the
+        -- view can't scroll leaves the mouse below it, and would grow back
+        -- under the mouse at once.
+        if state.revealed[i] and not inside and not state.pressed then
           index, reveal = i, nil
           break
         elseif inside and not state.revealed[i] and not index and revealable(state, block) then
@@ -1235,7 +1256,9 @@ function reveal_blocks(state)
         state.revealed[index] = reveal
       end)
     end
-  elseif mode == "n" then
+  elseif mode == "n" and not state.pressed then
+    -- While the button is down, a click in revealed Markdown starts a new
+    -- selection on the Markdown it shows; release settles what stays.
     for i in pairs(state.revealed) do
       relayout(state, function()
         state.revealed[i] = nil

@@ -218,6 +218,15 @@ fn own() -> Vec<Own> {
         o("reveal-ctrl-u", "math2.md", 80, 24, PLAIN, r"GV\x15"),
         // Back up again, the blocks the selection leaves are drawn again.
         o("reveal-ctrl-d-u", "math2.md", 80, 24, PLAIN, r"V\x04\x15"),
+        // Dragging up into an image reveals it under the mouse and keeps it so
+        // while the mouse stays there, and on up past it.
+        o("reveal-drag-up", "images.md", 80, 24, PLAIN, &steps(&[&press(10, 22), &drag(10, 19), &drag(10, 19), &drag(10, 19), &drag(10, 19)])),
+        o("reveal-drag-up-past", "images.md", 80, 24, PLAIN, &steps(&[&press(10, 22), &drag(10, 19), &drag(10, 16), &drag(10, 12), &drag(10, 6), &release(10, 6)])),
+        o("reveal-drag-up-down", "images.md", 80, 24, PLAIN, &steps(&[&press(10, 22), &drag(10, 19), &drag(10, 22), &drag(10, 23), &release(10, 23)])),
+        // Revealed by one drag, a new drag inside the Markdown selects in it.
+        o("reveal-drag-again", "images.md", 80, 24, PLAIN, &steps(&[&press(10, 12), &drag(10, 14), &release(10, 14), &press(8, 9), &drag(14, 9), &release(14, 9), r"y:new\rp"])),
+        // A click with no drag ends the selection and draws every block again.
+        o("reveal-click-off", "images.md", 80, 24, PLAIN, &steps(&[&press(10, 12), &drag(10, 14), &release(10, 14), &press(30, 6), &release(30, 6)])),
         o("reveal-table", "math2.md", 80, 24, PLAIN, r"/Formula\rV"),
         o("reveal-table-leave", "math2.md", 80, 24, PLAIN, r"/Formula\rV\e"),
         o("reveal-table-copy", "math2.md", 80, 24, PLAIN, r"/Formula\rVjjjy:new\rp"),
