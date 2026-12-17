@@ -1,6 +1,6 @@
 # Development
 
-Enter the Nix development shell (provides Rust, Neovim, `snap`, `leaf`, `nodejs`,
+Enter the Nix development shell (provides Rust, Neovim, `libghostty-vt`, `leaf`, `nodejs`,
 `python3`, `curl`, `stylua`, and `nixfmt`):
 
 ```sh
@@ -10,8 +10,8 @@ nix develop
 Build and run Rust unit tests:
 
 ```sh
-cargo build --release --manifest-path core/Cargo.toml
-cargo test --manifest-path core/Cargo.toml
+cargo build --release
+cargo test
 ```
 
 Run Nix flake checks (builds `leafcore`, `leaf-md-nvim`, `snap`, and runs a headless
@@ -31,11 +31,11 @@ nix run .#test
 nix run .#compare -- examples/showcase.md 80 24
 ```
 
-Or run the scripts directly inside `nix develop`, which puts `snap` and `leaf` on PATH.
-Neovim then loads `core/target/release`, so build it first. `LEAF=/path/to/leaf` tests
-another leaf binary.
+Or run the scripts directly inside `nix develop`, which puts `leaf` and `target/release`
+on PATH. `LEAF=/path/to/leaf` tests another leaf binary.
 
 ```sh
+cargo build --release --workspace
 test/run.sh
 test/compare.sh examples/showcase.md 80 24
 ```

@@ -50,7 +50,7 @@ the plugin automatically.
 ```lua
 {
   "WINSDK/leaf-md.nvim",
-  build = "cargo build --release --manifest-path core/Cargo.toml",
+  build = "cargo build --release",
   cmd = "Leaf",
   opts = {},
 }
@@ -62,7 +62,7 @@ Clone the repository onto your Neovim `runtimepath` and build the Rust FFI libra
 `core/`:
 
 ```sh
-cargo build --release --manifest-path core/Cargo.toml
+cargo build --release
 ```
 
 ## Usage

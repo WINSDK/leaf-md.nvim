@@ -54,20 +54,23 @@ one, port the change, then update the commit above.
   decoding, ratex math, Pele diagrams, resvg, crops and Kitty encoding). Use
   the same crate versions as leaf's `Cargo.lock`. Do not put leaf's layout
   logic here.
-- `test/`: the libghostty harness and the cases.
+- `test/`: the libghostty harness (the `snap` crate) and the cases.
+
+`Cargo.toml` at the root is a workspace of both crates. `cargo build` builds
+only `core`; `cargo build -p snap` needs libghostty-vt from pkg-config.
 
 ## Build and install
 
 ```sh
 nix build
-nix develop -c cargo build --release --manifest-path core/Cargo.toml
+nix develop -c cargo build --release
 ```
 
-`core/Cargo.lock` started as a copy of leaf's, so every shared crate keeps
+`Cargo.lock` started as a copy of leaf's, so every shared crate keeps
 leaf's version. lazy.nvim:
 
 ```lua
-{ dir = "~/Projects/leaf-md.nvim", build = "cargo build --release --manifest-path core/Cargo.toml", cmd = "Leaf" }
+{ dir = "~/Projects/leaf-md.nvim", build = "cargo build --release", cmd = "Leaf" }
 ```
 
 ## Testing
@@ -78,17 +81,17 @@ nix run .#test         # every case, every size, every key case against upstream
 nix run .#compare -- FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
 
-Or inside `nix develop`, which puts `snap` and leaf on PATH (Neovim loads
-`core/target/release`, so build it first):
+Or inside `nix develop`, which puts leaf and `target/release` on PATH:
 
 ```sh
+cargo build --release --workspace
 test/run.sh
 test/compare.sh FILE COLS ROWS [LEAF_KEYS NVIM_KEYS]
 ```
 
 Snapshots and diffs go to `test/out/`. A snapshot holds every cell, the
 cursor's visibility, and every Kitty image placement with a hash of its
-pixels. Where libghostty-vt differs from Ghostty, `snap.c` acts as Ghostty
+pixels. Where libghostty-vt differs from Ghostty, `snap` acts as Ghostty
 does: it answers OSC 10/11/12/4 color queries, and it inflates `o=z` image
 uploads itself because libghostty-vt's inflate crashes on them.
 
@@ -97,10 +100,11 @@ settle, which mouse drags need (Neovim reports one mouse position per
 batch). Mouse events are SGR: `\e[<0;X;YM` press, `\e[<32;X;YM` drag,
 `\e[<0;X;Ym` release. Neovim runs with Normal cleared, so both sides use the
 terminal's colors. `run.sh` serves `cases/images/` on port 8765 for remote
-images and puts node on PATH for Mermaid.
+images.
 
-`test/snap.c` runs a program in a PTY, sends its output to libghostty-vt
-(`nixpkgs#libghostty-vt`), answers the terminal queries, and prints every
+`snap` (`test/src/main.rs`) runs a program in a PTY, sends its output to libghostty-vt
+(`nixpkgs#libghostty-vt`, through the libghostty-rs bindings pinned to the
+commit that tracks the same vt release), answers the terminal queries, and prints every
 cell with its resolved colors. A case runs `leaf <file>` and
 `nvim -c Leaf <file>` at the same size and compares the two screens.
 
