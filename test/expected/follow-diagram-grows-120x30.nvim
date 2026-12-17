@@ -220,5 +220,5 @@
 29|      C-->D                                                │                                                            |
   6-10 fg=8cf8f7 bg=282c34
   59-59 fg=ffffff bg=282c34
-cursor shown
+cursor shown at 10,29
 image at 86,5 cells 8x22 px 64x352 source 0,0 64x352 of 64x352 z=0 pixels=b1e96a4f98d66862

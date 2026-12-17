@@ -14,29 +14,30 @@
   14-16 fg=81a2be bg=282c34
   18-20 fg=81a2be bg=282c34
 04|                                                                                |
-05|█ Some italic and bold text with code and a link (https://example.com).         |
-  0-0 fg=81a2be bg=282c34
-  2-5 fg=ffffff bg=666666
-  6-6 bg=666666
-  7-12 fg=ffffff bg=666666 i
-  13-13 bg=666666
-  14-16 fg=ffffff bg=666666
-  17-17 bg=666666
-  18-21 fg=ffffff bg=666666 b
-  22-22 bg=666666
-  23-26 fg=ffffff bg=666666
-  27-27 bg=666666
-  28-31 fg=ffffff bg=666666
-  32-32 bg=666666
-  33-36 fg=ffffff bg=666666
-  37-37 bg=666666
-  38-40 fg=ffffff bg=666666
-  41-41 bg=666666
-  42-42 fg=ffffff bg=666666
-  43-43 bg=666666
-  44-47 fg=ffffff bg=666666 u
-  48-48 bg=666666
-  49-70 fg=ffffff bg=666666
+  2-2 bg=4f5258
+05|  Some italic and bold text with code and a link (https://example.com).         |
+  2-5 fg=ffffff bg=4f5258
+  6-6 bg=4f5258
+  7-12 fg=ffffff bg=4f5258 i
+  13-13 bg=4f5258
+  14-16 fg=ffffff bg=4f5258
+  17-17 bg=4f5258
+  18-21 fg=ffffff bg=4f5258 b
+  22-22 bg=4f5258
+  23-26 fg=ffffff bg=4f5258
+  27-27 bg=4f5258
+  28-31 fg=ffffff bg=4f5258
+  32-32 bg=4f5258
+  33-36 fg=f0c674 bg=4f5258
+  37-37 bg=4f5258
+  38-40 fg=ffffff bg=4f5258
+  41-41 bg=4f5258
+  42-42 fg=ffffff bg=4f5258
+  43-43 bg=4f5258
+  44-47 fg=ffffff bg=4f5258 u
+  48-48 bg=4f5258
+  49-69 fg=666666 bg=4f5258
+  70-70 fg=ffffff bg=4f5258
 06|                                                                                |
 07|  - one                                                                         |
   2-2 fg=666666 bg=282c34
@@ -63,4 +64,4 @@
 22|                                      100%                                      |
   38-41 fg=666666 bg=282c34
 23|                                                                                |
-cursor hidden
+cursor shown at 2,5

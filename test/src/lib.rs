@@ -144,8 +144,14 @@ fn dump(out: &mut String, term: &Terminal, cols: usize) -> libghostty_vt::error:
         }
         y += 1;
     }
-    let shown = snapshot.cursor_visible()? && snapshot.cursor_viewport()?.is_some();
-    let _ = writeln!(out, "cursor {}", if shown { "shown" } else { "hidden" });
+    match snapshot.cursor_viewport()? {
+        Some(at) if snapshot.cursor_visible()? => {
+            let _ = writeln!(out, "cursor shown at {},{}", at.x, at.y);
+        }
+        _ => {
+            let _ = writeln!(out, "cursor hidden");
+        }
+    }
     Ok(())
 }
 

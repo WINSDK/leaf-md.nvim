@@ -1,0 +1,72 @@
+00|rokenacrosslines and then normal        |
+  0-15 fg=ffffff bg=282c34
+  17-19 fg=ffffff bg=282c34
+  21-24 fg=ffffff bg=282c34
+  26-31 fg=ffffff bg=282c34
+01|~                                       |
+  0-0 fg=4f5258 bg=282c34
+02|~                                       |
+  0-0 fg=4f5258 bg=282c34
+03|~                                       |
+  0-0 fg=4f5258 bg=282c34
+04|~                                       |
+  0-0 fg=4f5258 bg=282c34
+05|~                                       |
+  0-0 fg=4f5258 bg=282c34
+06|~                                       |
+  0-0 fg=4f5258 bg=282c34
+07|~                                       |
+  0-0 fg=4f5258 bg=282c34
+08|~                                       |
+  0-0 fg=4f5258 bg=282c34
+09|~                                       |
+  0-0 fg=4f5258 bg=282c34
+10|~                                       |
+  0-0 fg=4f5258 bg=282c34
+11|~                                       |
+  0-0 fg=4f5258 bg=282c34
+12|~                                       |
+  0-0 fg=4f5258 bg=282c34
+13|~                                       |
+  0-0 fg=4f5258 bg=282c34
+14|~                                       |
+  0-0 fg=4f5258 bg=282c34
+15|[No Name] [+]                           |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-39 bg=4f5258
+16|                                        |
+17|  Averyveryveryveryveryveryveryveryver  |
+  2-37 fg=ffffff bg=282c34
+18|  yveryveryveryveryveryveryveryveryver  |
+  2-37 fg=ffffff bg=282c34
+19|  ylongwordwithoutanyspacesthatmustbeb  |
+  2-37 fg=ffffff bg=282c34
+20|  rokenacrosslines and then normal      |
+  2-17 fg=ffffff bg=282c34
+  19-21 fg=ffffff bg=282c34
+  23-26 fg=ffffff bg=282c34
+  28-33 fg=ffffff bg=282c34
+21|  words.                                |
+  2-7 fg=ffffff bg=282c34
+22|                                        |
+23|  Trailing spaces and     multiple      |
+  2-9 fg=ffffff bg=282c34
+  11-16 fg=ffffff bg=282c34
+  18-20 fg=ffffff bg=282c34
+  26-33 fg=ffffff bg=282c34
+24|  inner   spaces   are   kept.          |
+  2-6 fg=ffffff bg=282c34
+  10-15 fg=ffffff bg=282c34
+  19-21 fg=ffffff bg=282c34
+  25-29 fg=ffffff bg=282c34
+25|                                        |
+26|                                        |
+27|                                        |
+28|                  100%                  |
+  18-21 fg=666666 bg=282c34
+29|                                        |
+cursor shown at 31,0

@@ -1,0 +1,57 @@
+00|                                                                                |
+01|                                                                                |
+02|  █ █ █▀▀ █   █   █▀█                                                           |
+  2-2 fg=81a2be bg=282c34
+  4-4 fg=81a2be bg=282c34
+  6-8 fg=81a2be bg=282c34
+  10-10 fg=81a2be bg=282c34
+  14-14 fg=81a2be bg=282c34
+  18-20 fg=81a2be bg=282c34
+03|  █▀█ ██▄ █▄▄ █▄▄ █▄█                                                           |
+  2-4 fg=81a2be bg=282c34
+  6-8 fg=81a2be bg=282c34
+  10-12 fg=81a2be bg=282c34
+  14-16 fg=81a2be bg=282c34
+  18-20 fg=81a2be bg=282c34
+04|                                                                                |
+  2-2 bg=4f5258
+05|  Some italic and bold text with code and a link (https://example.com).         |
+  2-5 fg=ffffff bg=4f5258
+  7-12 fg=ffffff bg=282c34 i
+  14-16 fg=ffffff bg=282c34
+  18-21 fg=ffffff bg=282c34 b
+  23-26 fg=ffffff bg=282c34
+  28-31 fg=ffffff bg=282c34
+  33-36 fg=f0c674 bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-42 fg=ffffff bg=282c34
+  44-47 fg=ffffff bg=282c34 u
+  49-69 fg=666666 bg=282c34
+  70-70 fg=ffffff bg=282c34
+06|                                                                                |
+07|  - one                                                                         |
+  2-2 fg=666666 bg=282c34
+  4-6 fg=ffffff bg=282c34
+08|  - two                                                                         |
+  2-2 fg=666666 bg=282c34
+  4-6 fg=ffffff bg=282c34
+09|                                                                                |
+10|  │ A quote                                                                     |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34 i
+  6-10 fg=666666 bg=282c34 i
+11|                                                                                |
+12|                                                                                |
+13|                                                                                |
+14|                                                                                |
+15|                                                                                |
+16|                                                                                |
+17|                                                                                |
+18|                                                                                |
+19|                                                                                |
+20|                                                                                |
+21|                                                                                |
+22|                                      100%                                      |
+  38-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 5,5

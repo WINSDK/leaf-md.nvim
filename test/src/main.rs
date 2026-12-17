@@ -27,6 +27,10 @@ fn drag(x: u16, y: u16) -> String {
     mouse(32, x, y, 'M')
 }
 
+fn hover(x: u16, y: u16) -> String {
+    mouse(35, x, y, 'M')
+}
+
 fn release(x: u16, y: u16) -> String {
     mouse(0, x, y, 'm')
 }
@@ -98,51 +102,6 @@ fn keys() -> Vec<(&'static str, u16, u16, String, Option<String>)> {
         k("inline.md", 200, 50, "="),
         k("inline.md", 200, 50, "=="),
         k("lists.md", 40, 30, ">"),
-        k(
-            "basic.md",
-            80,
-            24,
-            &steps(&[&press(8, 6), &drag(12, 6), &drag(20, 6), &release(20, 6)]),
-        ),
-        k(
-            "basic.md",
-            80,
-            24,
-            &steps(&[&press(5, 6), &drag(30, 8), &drag(6, 9), &release(6, 9)]),
-        ),
-        kn(
-            "basic.md",
-            80,
-            24,
-            &steps(&[&press(8, 6), &drag(20, 6), &release(20, 6)]),
-            &steps(&[r":call cursor(6,8)\r", "v11ly"]),
-        ),
-        kn(
-            "basic.md",
-            80,
-            24,
-            &steps(&[&press(3, 6), &drag(4, 8), &release(4, 8)]),
-            &steps(&[r":call cursor(6,3)\r", "vjjy"]),
-        ),
-        kn(
-            "basic.md",
-            80,
-            24,
-            &steps(&[&press(3, 6), &drag(80, 6), &release(80, 6)]),
-            &steps(&[r":call cursor(6,3)\r", "Vy"]),
-        ),
-        k(
-            "inline.md",
-            80,
-            24,
-            &steps(&[&press(10, 2), &drag(40, 5), &release(40, 5), "j"]),
-        ),
-        k(
-            "tables.md",
-            80,
-            24,
-            &steps(&[&press(4, 3), &drag(20, 6), &release(20, 6)]),
-        ),
         k("links.md", 80, 24, &click(9, 6)),
         k("links.md", 80, 24, &click(45, 6)),
         k("links.md", 80, 24, &click(62, 6)),
@@ -185,6 +144,8 @@ struct Own {
 }
 
 const READER: &[&str] = &["Leaf"];
+// The reader without search marks, so only the selection is marked.
+const PLAIN: &[&str] = &["set nohlsearch", "Leaf"];
 // The source on the left, its reader on the right, typing in the source.
 const SPLIT: &[&str] = &["Vleaf"];
 
@@ -210,6 +171,49 @@ fn own() -> Vec<Own> {
         // The cursor shows only while the reader has focus.
         o("cursor-focus", "long.md", 120, 30, SPLIT, r"\x17l5j"),
         o("cursor-focus-leave", "long.md", 120, 30, SPLIT, r"\x17l5j\x17h"),
+        // Visual mode: Neovim's Visual color on the text, the terminal cursor at
+        // the end that moves, and the block cursor gone until it ends.
+        o("select-v", "basic.md", 80, 24, PLAIN, r"/italic\rv"),
+        o("select-ve", "basic.md", 80, 24, PLAIN, r"/italic\rve"),
+        o("select-v-dollar", "basic.md", 80, 24, PLAIN, r"/italic\rv$"),
+        o("select-vj", "basic.md", 80, 24, PLAIN, r"/italic\rvj"),
+        o("select-backwards", "basic.md", 80, 24, PLAIN, r"/two\rvk"),
+        o("select-V", "basic.md", 80, 24, PLAIN, r"/italic\rV"),
+        // Through a blank row and on, the column stays.
+        o("select-vjj", "basic.md", 80, 24, PLAIN, r"/italic\rvjj"),
+        o("select-Vj", "basic.md", 80, 24, PLAIN, r"/one\rVj"),
+        o("select-from-cursor", "basic.md", 80, 24, PLAIN, "jjjve"),
+        o("select-escape", "basic.md", 80, 24, PLAIN, r"/italic\rve\e"),
+        o("select-table", "tables.md", 80, 24, PLAIN, r"/reader\rve"),
+        o("select-wrapped", "words.md", 40, 30, PLAIN, r"/and then\rvj"),
+        // What y copies, pasted into a new window above the reader.
+        o("copy-ve", "basic.md", 80, 24, PLAIN, r"/italic\rvey:new\rp"),
+        o("copy-vj", "basic.md", 80, 24, PLAIN, r"/italic\rvjy:new\rp"),
+        o("copy-backwards", "basic.md", 80, 24, PLAIN, r"/two\rvky:new\rp"),
+        o("copy-V", "basic.md", 80, 24, PLAIN, r"/italic\rVy:new\rp"),
+        o("copy-Vj", "basic.md", 80, 24, PLAIN, r"/one\rVjy:new\rp"),
+        o("copy-table", "tables.md", 80, 24, PLAIN, r"/leaf\rVy:new\rp"),
+        o("copy-wrapped", "words.md", 40, 30, PLAIN, r"/and then\rv$y:new\rp"),
+        // Normal mode motions don't move the hidden cursor along the row, so
+        // v starts where the reading cursor shows; so does v after <Esc>.
+        // Scrolling in Visual mode stops at the end of the page, as it does in
+        // Normal mode, and keeps the selection's column.
+        o("select-wheel-end", "long.md", 80, 24, PLAIN, &("5jvee".to_string() + &WHEEL_DOWN.repeat(60))),
+        o("select-ctrl-d-end", "long.md", 80, 24, PLAIN, &("5jvee".to_string() + &r"\x04".repeat(12))),
+        o("select-ctrl-e", "long.md", 80, 24, PLAIN, r"5jvee\x05\x05\x05\x05\x05\x05"),
+        // A link under the mouse is marked, with focus in the reader or beside it.
+        o("hover-link", "links.md", 80, 24, PLAIN, &hover(9, 6)),
+        o("hover-link-beside", "links.md", 120, 30, SPLIT, &hover(70, 6)),
+        o("select-after-w", "basic.md", 80, 24, PLAIN, "jjjwwwv"),
+        o("select-after-escape", "basic.md", 80, 24, PLAIN, r"/italic\rve\ev"),
+        // A drag is Neovim's: Visual mode from the press, still on after release.
+        o("drag", "basic.md", 80, 24, PLAIN, &steps(&[&press(8, 6), &drag(20, 6)])),
+        o("drag-release", "basic.md", 80, 24, PLAIN, &steps(&[&press(8, 6), &drag(20, 6), &release(20, 6)])),
+        o("drag-lines", "basic.md", 80, 24, PLAIN, &steps(&[&press(5, 6), &drag(30, 8), &drag(6, 9), &release(6, 9)])),
+        o("drag-margin", "basic.md", 80, 24, PLAIN, &steps(&[&press(8, 6), &drag(1, 8), &release(1, 8)])),
+        o("drag-table", "tables.md", 80, 24, PLAIN, &steps(&[&press(4, 3), &drag(20, 6), &release(20, 6)])),
+        o("drag-copy", "basic.md", 80, 24, PLAIN, &(steps(&[&press(8, 6), &drag(20, 6), &release(20, 6)]) + r"\,y:new\rp")),
+        o("click-after-select", "basic.md", 80, 24, PLAIN, &steps(&[r"/italic\rve", &press(8, 8), &release(8, 8)])),
         // <C-e> keeps the cursor on its row until the row leaves the view.
         o("cursor-ctrl-e", "long.md", 80, 24, READER, r"5j\x05\x05"),
         o("cursor-ctrl-e-push", "long.md", 80, 24, READER, r"\x05\x05\x05"),
@@ -358,7 +362,7 @@ fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
     };
 
     // leaf has no reading cursor.
-    let nvim_args = nvim_args(root, &["lua require('leaf').setup({ cursor = false })", "Leaf"]);
+    let nvim_args = nvim_args(root, &["lua require('leaf').setup({ cursor = false, max_width = 76 })", "Leaf"]);
     let nvim_args: Vec<&str> = nvim_args.iter().map(String::as_str).collect();
     let (leaf, nvim) = std::thread::scope(|scope| {
         let leaf = scope.spawn(|| snap(&screen, &case.leaf_keys, command("leaf", leaf, &["open"])));

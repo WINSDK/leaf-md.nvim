@@ -1,0 +1,52 @@
+00|                                        |
+01|  Averyveryveryveryveryveryveryveryver  |
+  2-37 fg=ffffff bg=282c34
+02|  yveryveryveryveryveryveryveryveryver  |
+  2-37 fg=ffffff bg=282c34
+03|  ylongwordwithoutanyspacesthatmustbeb  |
+  2-37 fg=ffffff bg=282c34
+04|  rokenacrosslines and then normal      |
+  2-17 fg=ffffff bg=4f5258
+  18-18 bg=4f5258
+  19-21 fg=ffffff bg=4f5258
+  22-22 bg=4f5258
+  23-26 fg=ffffff bg=4f5258
+  27-27 bg=4f5258
+  28-33 fg=ffffff bg=4f5258
+05|  words.                                |
+  2-2 fg=ffffff bg=4f5258
+  3-7 fg=ffffff bg=282c34
+06|                                        |
+07|  Trailing spaces and     multiple      |
+  2-9 fg=ffffff bg=282c34
+  11-16 fg=ffffff bg=282c34
+  18-20 fg=ffffff bg=282c34
+  26-33 fg=ffffff bg=282c34
+08|  inner   spaces   are   kept.          |
+  2-6 fg=ffffff bg=282c34
+  10-15 fg=ffffff bg=282c34
+  19-21 fg=ffffff bg=282c34
+  25-29 fg=ffffff bg=282c34
+09|                                        |
+10|                                        |
+11|                                        |
+12|                                        |
+13|                                        |
+14|                                        |
+15|                                        |
+16|                                        |
+17|                                        |
+18|                                        |
+19|                                        |
+20|                                        |
+21|                                        |
+22|                                        |
+23|                                        |
+24|                                        |
+25|                                        |
+26|                                        |
+27|                                        |
+28|                  100%                  |
+  18-21 fg=666666 bg=282c34
+29|                                        |
+cursor shown at 2,5

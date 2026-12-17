@@ -1,0 +1,76 @@
+00|leaf                                                                            |
+  0-3 fg=ffffff bg=282c34
+01|reader                                                                          |
+  0-5 fg=ffffff bg=282c34
+02|reads Markdown                                                                  |
+  0-4 fg=ffffff bg=282c34
+  6-13 fg=ffffff bg=282c34
+03|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+04|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|  │Name │Kind  │Notes         │                                                 |
+  2-2 fg=666666 bg=282c34
+  3-6 fg=ffffff bg=282c34 b
+  8-8 fg=666666 bg=282c34
+  9-12 fg=ffffff bg=282c34 b
+  15-15 fg=666666 bg=282c34
+  16-20 fg=ffffff bg=282c34 b
+  30-30 fg=666666 bg=282c34
+14|  ├─────┼──────┼──────────────┤                                                 |
+  2-30 fg=666666 bg=282c34
+15|  │leaf │reader│reads Markdown│                                                 |
+  2-2 fg=666666 bg=282c34
+  3-6 fg=ffffff bg=282c34
+  8-8 fg=666666 bg=282c34
+  9-14 fg=ffffff bg=282c34
+  15-15 fg=666666 bg=282c34
+  16-20 fg=ffffff bg=282c34
+  22-29 fg=ffffff bg=282c34 i
+  30-30 fg=666666 bg=282c34
+16|  ├─────┼──────┼──────────────┤                                                 |
+  2-30 fg=666666 bg=282c34
+17|  │nvim │editor│:Leaf         │                                                 |
+  2-2 fg=666666 bg=282c34
+  3-6 fg=ffffff bg=282c34
+  8-8 fg=666666 bg=282c34
+  9-14 fg=ffffff bg=282c34
+  15-15 fg=666666 bg=282c34
+  16-20 fg=f0c674 bg=282c34
+  30-30 fg=666666 bg=282c34
+18|  ├─────┼──────┼──────────────┤                                                 |
+  2-30 fg=666666 bg=282c34
+19|  │empty│      │              │                                                 |
+  2-2 fg=666666 bg=282c34
+  3-7 fg=ffffff bg=282c34
+  8-8 fg=666666 bg=282c34
+  15-15 fg=666666 bg=282c34
+  30-30 fg=666666 bg=282c34
+20|  └─────┴──────┴──────────────┘                                                 |
+  2-30 fg=666666 bg=282c34
+21|                                                                                |
+22|                                       10%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 0,0

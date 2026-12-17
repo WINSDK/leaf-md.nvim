@@ -14,8 +14,8 @@ local M = {}
 -- The open readers, by reader buffer.
 M.readers = {}
 
--- viewer.rs and config.rs constants.
-local DEFAULT_MAX_WIDTH = 76
+-- viewer.rs and config.rs constants, but for the column width: leaf's is 76.
+local DEFAULT_MAX_WIDTH = 90
 local FOOTER_ROWS = 3
 local PREFIX = 1
 
@@ -60,6 +60,30 @@ local function hl_group(style)
   return groups[key]
 end
 
+--- The color Neovim draws its Normal mode cursor in: the group 'guicursor'
+--- names, or else the terminal's own cursor color.
+local function cursor_color()
+  for part in vim.o.guicursor:gmatch("[^,]+") do
+    local modes, args = part:match("^([^:]+):(.*)$")
+    if modes and vim.list_contains(vim.split(modes, "-"), "n") then
+      for _, arg in ipairs(vim.split(args, "-")) do
+        local group = arg:match("^([%w_]+)") or ""
+        if not (group:match("^block") or group:match("^hor") or group:match("^ver") or group:match("^blink")) then
+          local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+          local color = hl.reverse and hl.fg or hl.bg
+          if color then
+            return string.format("#%06x", color)
+          end
+        end
+      end
+    end
+  end
+  if theme.cursor then
+    return theme.hex(theme.cursor)
+  end
+  return theme.foreground and theme.hex(theme.foreground) or nil
+end
+
 --- (Re)defines every style's group, once the palette is known.
 local function define_groups()
   for key, name in pairs(groups) do
@@ -83,8 +107,17 @@ local function define_groups()
   vim.api.nvim_set_hl(0, "LeafDim", { fg = fg, ctermfg = ctermfg })
   -- The reader draws its own selection, the way leaf marks it.
   vim.api.nvim_set_hl(0, "LeafNoVisual", {})
-  local bar, ctermbar = theme.resolve(theme.heading_color())
-  vim.api.nvim_set_hl(0, "LeafCursor", { fg = bar, ctermfg = ctermbar })
+  -- Visual mode marks text as Neovim does. The window maps Visual itself to
+  -- nothing, so the reader's own marks don't cover the margin. In the reader
+  -- window that map also applies through `link = false`, so links are
+  -- followed here.
+  local visual = vim.api.nvim_get_hl(0, { name = "Visual" })
+  for _ = 1, 10 do
+    if not visual.link then break end
+    visual = vim.api.nvim_get_hl(0, { name = visual.link })
+  end
+  vim.api.nvim_set_hl(0, "LeafVisual", visual)
+  vim.api.nvim_set_hl(0, "LeafCursor", { fg = cursor_color() })
 end
 
 --- viewer.rs `SELECTION`: selected text sits on color 8 in the text color.
@@ -133,10 +166,49 @@ end
 
 --- The page's highlights: each cell's style, selected cells marked as
 --- viewer.rs `Marks::style` marks them.
+--- Marks Visual mode the way Neovim does: every cell from one end to the
+--- other, with one cell on a blank row. Marks start at the column, as the
+--- margin isn't text.
+local function mark_visual(state)
+  local a, h = vim.fn.getpos("v"), vim.fn.getpos(".")
+  if a[2] > h[2] or (a[2] == h[2] and a[3] > h[3]) then
+    a, h = h, a
+  end
+  local linewise = vim.fn.mode() == "V"
+  local left = state.left or 0
+  local lines = vim.api.nvim_buf_get_lines(state.buf, a[2] - 1, h[2], false)
+  for i, line in ipairs(lines) do
+    local lnum = a[2] + i - 1
+    local from, to = left, #line
+    if not linewise and lnum == a[2] then
+      from = math.max(a[3] - 1, left)
+    end
+    if not linewise and lnum == h[2] then
+      to = h[3] - 1 + #vim.fn.strcharpart(line:sub(h[3]), 0, 1)
+    end
+    if line:find("^%s*$") then
+      from, to = left, left + 1
+    end
+    if from < to then
+      vim.api.nvim_buf_set_extmark(state.buf, ns, lnum - 1, from, {
+        end_col = math.min(to, #line),
+        hl_group = "LeafVisual",
+        priority = 5000,
+      })
+    end
+  end
+end
+
 local function apply_marks(state)
   local buf = state.buf
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+  -- Visual mode has Neovim's marks; a drag marks cells the way leaf does.
+  local visual = state.selection and state.selection.visual
   local from, to = M.selection_range(state)
+  if visual then
+    from = nil
+    mark_visual(state)
+  end
   for lnum, drawn in pairs(state.cells) do
     local run
     local function flush()
@@ -183,7 +255,9 @@ local cursor_ns = vim.api.nvim_create_namespace("leaf.cursor")
 local function draw_cursor(state)
   vim.api.nvim_buf_clear_namespace(state.buf, cursor_ns, 0, -1)
   local focused = vim.api.nvim_get_current_win() == state.win
-  if not (M.config.cursor and focused and state.left and state.left >= 2) then
+  -- In Visual mode the terminal's own cursor shows the moving end instead.
+  local visual = vim.fn.mode():match("^[vV\22]") ~= nil
+  if not (M.config.cursor and focused and not visual and state.left and state.left >= 2) then
     return
   end
   local row = vim.api.nvim_win_get_cursor(state.win)[1] - 1
@@ -408,6 +482,13 @@ function M.draw(state, hold, follow)
     state.blank_line = lines[PREFIX + 2]
   end
 
+  -- A blank row reaches one cell into the column: there Neovim puts the
+  -- cursor, and Visual mode its one marked cell.
+  for i, line in ipairs(lines) do
+    if #line <= left then
+      lines[i] = string.rep(" ", left + 1)
+    end
+  end
   local buf = state.buf
   vim.bo[buf].modifiable = true
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
@@ -599,7 +680,17 @@ end
 --- moved with them.
 local function show(state, top, lnum)
   vim.api.nvim_win_call(state.win, function()
-    vim.fn.winrestview({ topline = top, lnum = lnum })
+    local want = vim.fn.winsaveview().curswant
+    if vim.fn.mode():match("^[vV\22]") then
+      -- Visual mode keeps the selection's column, as Neovim's scrolling does.
+      vim.fn.winrestview({ topline = top, lnum = lnum })
+      vim.cmd.normal({ (want + 1) .. "|", bang = true })
+      vim.fn.winrestview({ curswant = want })
+    else
+      -- On the column's first cell, so Visual mode starts at the text.
+      local col = state.left or 0
+      vim.fn.winrestview({ topline = top, lnum = lnum, col = col, curswant = col })
+    end
   end)
   draw_cursor(state)
   draw_footer(state)
@@ -767,24 +858,6 @@ local function copy(state)
   end
   vim.fn.setreg('"', text)
   pcall(vim.fn.setreg, "+", text)
-  local count = #util.chars(text)
-  state.notice = count == 1 and "copied 1 character" or ("copied " .. count .. " characters")
-  draw_footer(state)
-end
-
---- The document row and column-relative x of a mouse event, as leaf's
---- `hit` clamps them to the text area; nil past the end of the page.
-local function mouse_cell(state)
-  local pos = vim.fn.getmousepos()
-  local top, left = unpack(vim.fn.win_screenpos(state.win))
-  local y = pos.screenrow - top
-  local x = pos.screencol - left
-  y = math.max(0, math.min(y, view_height(state) - 1))
-  local row = vim.fn.line("w0", state.win) - 1 + y
-  if row >= state.height then
-    return nil
-  end
-  return row, math.max(x - state.left, 0)
 end
 
 --- The link drawn at page-text `offset`, and its span.
@@ -839,6 +912,17 @@ local function follow_link(state, link)
   end
 end
 
+--- Normal mode shows no text cursor, only the reading cursor's row, so the
+--- hidden cursor stays at the start of the text: a motion such as `w` can't
+--- move it out of sight, and `v` starts where the reading cursor shows.
+local function to_text(state)
+  local left = state.left or 0
+  local view = vim.fn.winsaveview()
+  if view.col ~= left or view.curswant ~= left then
+    vim.fn.winrestview({ col = left, curswant = left })
+  end
+end
+
 local function in_window(state)
   local pos = vim.fn.getmousepos()
   return pos.winid == state.win or pos.winid == state.footer_win
@@ -854,40 +938,26 @@ local function set_mouse(state)
       fn()
     end, { buffer = state.buf, silent = true })
   end
+  -- Not leaf's drag: Neovim's own, which starts Visual mode, as in any
+  -- other buffer. A click with no drag follows a link.
+  local function native(lhs)
+    -- Ahead of keys already waiting, so a fast click stays press, release.
+    vim.api.nvim_feedkeys(vim.keycode(lhs), "ni", false)
+  end
   map("<LeftMouse>", function()
-    local row, col = mouse_cell(state)
-    state.dragging = row ~= nil
-    if row then
-      local at = hit(state, row, col)
-      set_selection(state, { anchor = at, head = at })
-    else
-      set_selection(state, nil)
-    end
+    -- A drag starts where the press is, so the cursor stays there till release.
+    state.pressed = true
+    state.clicked = true
+    native("<LeftMouse>")
   end)
   map("<LeftDrag>", function()
-    local row, col = mouse_cell(state)
-    if state.dragging and state.selection and row then
-      set_selection(state, { anchor = state.selection.anchor, head = hit(state, row, col) })
-    end
+    state.clicked = false
+    native("<LeftDrag>")
   end)
-  -- Not in leaf: a link under the mouse turns bold, and Ghostty shows a
-  -- hand pointer (OSC 22) over it.
-  vim.keymap.set("n", "<MouseMove>", function()
-    local _, span = nil, nil
-    if in_window(state) then
-      _, span = link_under(state)
-    end
-    if span ~= state.hover then
-      state.hover = span
-      apply_marks(state)
-      draw_footer(state)
-      vim.api.nvim_ui_send(span and "\27]22;pointer\27\\" or "\27]22;default\27\\")
-    end
-  end, { buffer = state.buf, silent = true })
   -- viewer.rs `wheel`: the wheel scrolls the way leaf's does, stopping at the
   -- end instead of going past it and snapping back, which made images flicker.
   for lhs, step in pairs({ ["<ScrollWheelDown>"] = WHEEL_STEP, ["<ScrollWheelUp>"] = -WHEEL_STEP }) do
-    vim.keymap.set("n", lhs, function()
+    vim.keymap.set({ "n", "x" }, lhs, function()
       if in_window(state) then
         scroll(state, step)
       else
@@ -896,17 +966,18 @@ local function set_mouse(state)
     end, { buffer = state.buf, silent = true })
   end
   map("<LeftRelease>", function()
-    if state.dragging then
-      state.dragging = false
-      if selected_text(state) == "" then
-        -- A click, not a drag: follow the link under it.
-        set_selection(state, nil)
-        local link = link_under(state)
-        if link then
-          follow_link(state, link)
-        end
-      else
-        copy(state)
+    native("<LeftRelease>")
+    state.pressed = false
+    vim.schedule(function()
+      if vim.fn.mode() == "n" and vim.api.nvim_get_current_win() == state.win then
+        to_text(state)
+      end
+    end)
+    if state.clicked then
+      state.clicked = false
+      local link = link_under(state)
+      if link then
+        follow_link(state, link)
       end
     end
   end)
@@ -960,9 +1031,18 @@ end
 local moving
 local function sync_cursor()
   local reader = vim.bo.filetype == "leaf"
-  hide_cursor(reader and vim.fn.mode() ~= "c")
+  -- Neovim shows its cursor in Visual mode, at the end that moves.
+  local mode = vim.fn.mode()
+  hide_cursor(reader and mode ~= "c" and not mode:match("^[vVsS\22\19]"))
   -- Hovering over links needs mouse moves, which Neovim only reports with
-  -- 'mousemoveevent'; it is on only while a reader has focus.
+  -- 'mousemoveevent'; it is on only while a reader is in view, with focus or
+  -- not, as beside the Markdown that :Vleaf opens it.
+  reader = false
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "leaf" then
+      reader = true
+    end
+  end
   if reader and moving == nil then
     moving = vim.o.mousemoveevent
     vim.o.mousemoveevent = true
@@ -973,7 +1053,7 @@ local function sync_cursor()
 end
 
 vim.api.nvim_create_autocmd(
-  { "WinEnter", "BufEnter", "WinLeave", "BufLeave", "CmdlineEnter", "CmdlineLeave", "VimResized", "FileType" },
+  { "WinEnter", "BufEnter", "WinLeave", "BufLeave", "CmdlineEnter", "CmdlineLeave", "VimResized", "FileType", "ModeChanged" },
   {
     group = vim.api.nvim_create_augroup("leaf.cursor", { clear = true }),
     callback = function()
@@ -981,6 +1061,48 @@ vim.api.nvim_create_autocmd(
     end,
   }
 )
+-- Not in leaf: a link under the mouse turns bold, and Ghostty shows a hand
+-- pointer (OSC 22) over it. This watches every key rather than maps
+-- <MouseMove>, so it works in any mode and while the source has focus.
+local hovered
+local mouse_move = vim.keycode("<MouseMove>")
+vim.on_key(function(key)
+  if key ~= mouse_move then
+    return
+  end
+  vim.schedule(function()
+    local pos = vim.fn.getmousepos()
+    local state = vim.api.nvim_win_is_valid(pos.winid) and M.readers[vim.api.nvim_win_get_buf(pos.winid)] or nil
+    if state and state.win ~= pos.winid then
+      state = nil
+    end
+    local span = state and select(2, link_under(state)) or nil
+    if hovered and not vim.api.nvim_buf_is_valid(hovered.buf) then
+      hovered = nil
+    end
+    if hovered and hovered ~= state and hovered.hover then
+      hovered.hover = nil
+      apply_marks(hovered)
+      draw_footer(hovered)
+    end
+    if state and span ~= state.hover then
+      state.hover = span
+      apply_marks(state)
+      draw_footer(state)
+    end
+    local was = hovered and hovered.pointer
+    if hovered then
+      hovered.pointer = nil
+    end
+    hovered = state
+    if state then
+      state.pointer = span ~= nil
+    end
+    if (span ~= nil) ~= (was or false) then
+      vim.api.nvim_ui_send(span and "\27]22;pointer\27\\" or "\27]22;default\27\\")
+    end
+  end)
+end, vim.api.nvim_create_namespace("leaf.hover"))
 vim.api.nvim_create_autocmd("VimLeavePre", {
   group = "leaf.cursor",
   callback = function()
@@ -990,9 +1112,11 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 
 local function set_keys(state)
   local buf = state.buf
-  local function map(lhs, fn)
-    vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true, silent = true })
+  local function map(lhs, fn, modes)
+    vim.keymap.set(modes or "n", lhs, fn, { buffer = buf, nowait = true, silent = true })
   end
+  -- Page keys stop at the end of the page in Visual mode as well.
+  local page = { "n", "x" }
   local function by(rows, carry)
     return function()
       scroll(state, rows() * vim.v.count1, carry)
@@ -1026,15 +1150,15 @@ local function set_keys(state)
   for _, lhs in ipairs({ "k", "<Up>", "<C-p>" }) do
     map(lhs, line_by(up))
   end
-  map("<C-e>", by(one))
-  map("<C-y>", by(up))
+  map("<C-e>", by(one), page)
+  map("<C-y>", by(up), page)
   map("<C-d>", function()
     if M.config.cursor then
       half_page(state, 1)
     else
       by(half)()
     end
-  end)
+  end, page)
   map("<C-u>", function()
     if M.config.cursor then
       half_page(state, -1)
@@ -1043,14 +1167,15 @@ local function set_keys(state)
         return -half()
       end)()
     end
-  end)
+  end, page)
   for _, lhs in ipairs({ "<C-f>", "<Space>", "<PageDown>" }) do
-    map(lhs, by(screen, true))
+    -- In Visual mode <Space> is Neovim's: one cell right.
+    map(lhs, by(screen, true), lhs == "<Space>" and "n" or page)
   end
   for _, lhs in ipairs({ "<C-b>", "<PageUp>" }) do
     map(lhs, by(function()
       return -screen()
-    end, true))
+    end, true), page)
   end
   map("gg", line_by(function()
     return -math.huge
@@ -1086,9 +1211,12 @@ local function set_keys(state)
   -- `y` copies the page text, as leaf's drag does, and keeps it marked.
   vim.keymap.set("x", "y", function()
     local selection = visual_selection(state)
-    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+    -- Only the <Esc>: feedkeys with "x" would also run the keys typed after y.
+    vim.cmd.normal({ vim.keycode("<Esc>"), bang = true })
     set_selection(state, selection)
     copy(state)
+    -- Neovim takes the marks away after y.
+    set_selection(state, nil)
   end, { buffer = buf, silent = true })
   set_mouse(state)
 end
@@ -1256,9 +1384,22 @@ function M.open(saved, history)
     buffer = state.buf,
     callback = function()
       local mode = vim.fn.mode()
+      if mode == "n" and not state.pressed then
+        to_text(state)
+      end
       if mode == "v" or mode == "V" then
-        set_selection(state, visual_selection(state))
-      elseif state.visual and mode == "n" and not state.dragging then
+        -- A blank row has one cell, as an empty line has in Neovim; the
+        -- column that j and k come back to stays.
+        -- The cursor stays out of the margin, where a drag can put it.
+        local view, left = vim.fn.winsaveview(), state.left or 0
+        local blank = vim.api.nvim_get_current_line():find("^%s*$")
+        if (blank and view.col ~= left) or view.col < left then
+          vim.fn.winrestview({ col = left, curswant = blank and view.curswant or left })
+        end
+        local selection = visual_selection(state)
+        selection.visual = true
+        set_selection(state, selection)
+      elseif state.visual and mode == "n" then
         set_selection(state, nil)
       end
       state.visual = mode == "v" or mode == "V"
@@ -1266,8 +1407,10 @@ function M.open(saved, history)
     end,
   })
   -- leaf drops its notice at the next key; mouse events don't count.
-  vim.on_key(function(_, typed)
-    if state.notice and vim.api.nvim_get_current_buf() == state.buf and typed:sub(1, 2) ~= "\128\253" then
+  vim.on_key(function(key, typed)
+    -- A key the reader passes on to Neovim comes with no `typed`.
+    local k = typed ~= "" and typed or key
+    if state.notice and vim.api.nvim_get_current_buf() == state.buf and k:sub(1, 2) ~= "\128\253" then
       state.notice = nil
       vim.schedule(function()
         draw_footer(state)

@@ -90,7 +90,7 @@ independent reader.
 ```lua
 require("leaf").setup({
   -- Maximum reading column width in cells.
-  max_width = 76,
+  max_width = 90,
   -- Render math, Mermaid diagrams, and images using Kitty graphics.
   -- When false, math falls back to TeX and images are omitted.
   images = true,
@@ -121,8 +121,9 @@ Inside a `:Leaf` reader buffer:
 | `<Esc>`                          | Clear selection                            |
 | `q`                              | Close reader and restore the source buffer |
 
-Mouse click follows links, dragging selects and copies text, and hovering a link previews
-its destination in the footer.
+Visual mode and mouse drags select text as in any Neovim buffer, and `y` copies it. A
+click follows a link. Hovering a link shows its destination in the footer and a hand
+pointer, also while the cursor is in the Markdown beside the reader.
 
 ## Credits
 

@@ -1,0 +1,158 @@
+00|# Links                                                    │                                                            |
+  0-0 fg=e0e2ea bg=282c34 b
+  2-6 fg=e0e2ea bg=282c34 b
+  59-59 fg=ffffff bg=282c34
+01|                                                           │                                                            |
+  59-59 fg=ffffff bg=282c34
+02|Go to [the other page](links/other.md) or a [[links/note]] │  █   █ █▄ █ █▄▀ █▀▀                                        |
+  0-1 fg=ffffff bg=282c34
+  3-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34 u
+  10-10 bg=282c34 u
+  11-15 fg=ffffff bg=282c34 u
+  16-16 bg=282c34 u
+  17-37 fg=ffffff bg=282c34 u
+  39-40 fg=ffffff bg=282c34
+  42-42 fg=ffffff bg=282c34
+  44-44 fg=ffffff bg=282c34
+  45-56 fg=ffffff bg=282c34 u
+  57-57 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-62 fg=81a2be bg=282c34
+  66-66 fg=81a2be bg=282c34
+  68-69 fg=81a2be bg=282c34
+  71-71 fg=81a2be bg=282c34
+  73-75 fg=81a2be bg=282c34
+  77-79 fg=81a2be bg=282c34
+03|or an [anchor](#links),                                    │  █▄▄ █ █ ▀█ █ █ ▄▄█                                        |
+  0-1 fg=ffffff bg=282c34
+  3-4 fg=ffffff bg=282c34
+  6-21 fg=ffffff bg=282c34 u
+  22-22 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-64 fg=81a2be bg=282c34
+  66-66 fg=81a2be bg=282c34
+  68-68 fg=81a2be bg=282c34
+  70-71 fg=81a2be bg=282c34
+  73-73 fg=81a2be bg=282c34
+  75-75 fg=81a2be bg=282c34
+  77-79 fg=81a2be bg=282c34
+04|or [a missing file](links/missing.md), or [ftp](ftp://examp│                                                            |
+  0-1 fg=ffffff bg=282c34
+  3-4 fg=ffffff bg=282c34 u
+  5-5 bg=282c34 u
+  6-12 fg=ffffff bg=282c34 u
+  13-13 bg=282c34 u
+  14-36 fg=ffffff bg=282c34 u
+  37-37 fg=ffffff bg=282c34
+  39-40 fg=ffffff bg=282c34
+  42-58 fg=ffffff bg=282c34 u
+  59-59 fg=ffffff bg=282c34
+05|le.com/x).                                                 │  Go to the other page (links/other.md) or a links/note or  |
+  0-8 fg=ffffff bg=282c34 u
+  9-9 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-63 fg=ffffff bg=282c34
+  65-66 fg=ffffff bg=282c34
+  68-70 fg=70c0b1 bg=282c34 b u
+  71-71 bg=282c34 u
+  72-76 fg=70c0b1 bg=282c34 b u
+  77-77 bg=282c34 u
+  78-81 fg=70c0b1 bg=282c34 b u
+  82-82 bg=282c34 u
+  83-98 fg=70c0b1 bg=282c34 b u
+  100-101 fg=ffffff bg=282c34
+  103-103 fg=ffffff bg=282c34
+  105-114 fg=ffffff bg=282c34 u
+  116-117 fg=ffffff bg=282c34
+06|~                                                          │  an anchor, or a missing file (links/missing.md), or ftp   |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-63 fg=ffffff bg=282c34
+  65-70 fg=ffffff bg=282c34 u
+  71-71 fg=ffffff bg=282c34
+  73-74 fg=ffffff bg=282c34
+  76-76 fg=ffffff bg=282c34 u
+  77-77 bg=282c34 u
+  78-84 fg=ffffff bg=282c34 u
+  85-85 bg=282c34 u
+  86-89 fg=ffffff bg=282c34 u
+  91-108 fg=666666 bg=282c34
+  109-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+  114-116 fg=ffffff bg=282c34 u
+07|~                                                          │  (ftp://example.com/x).                                    |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-82 fg=666666 bg=282c34
+  83-83 fg=ffffff bg=282c34
+08|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+09|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+10|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+11|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+12|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+13|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+14|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+15|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+16|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+17|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+18|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+19|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+20|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+21|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+22|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+23|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+24|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+25|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+26|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+27|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+28|~                                                          │                    100% · links/other.md                   |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+  80-83 fg=666666 bg=282c34
+  85-85 fg=666666 bg=282c34
+  87-100 fg=666666 bg=282c34
+29|~                                                          │                                                            |
+  0-0 fg=4f5258 bg=282c34
+  59-59 fg=ffffff bg=282c34
+cursor shown at 0,0

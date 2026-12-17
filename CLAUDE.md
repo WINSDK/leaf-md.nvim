@@ -90,7 +90,7 @@ cargo build --release && cargo snap
 Flags (after `--` with `cargo snap` or `nix run .#test`): `--jobs N` cases
 at a time (default: one per CPU), `--out DIR` for snapshots and diffs
 (default `test/out/`), `--leaf BIN` for another leaf binary, `--root DIR`
-for the checkout to test (default: the one `snap` was built from). A snapshot holds every cell, the cursor's visibility, and every Kitty
+for the checkout to test (default: the one `snap` was built from). A snapshot holds every cell, the cursor's visibility and cell, and every Kitty
 image placement with a hash of its pixels.
 
 The `snap` crate is a library and a binary. The library (`test/src/lib.rs`,
@@ -116,20 +116,31 @@ Behavior leaf doesn't have can't be compared with leaf, so `own()` cases run
 Neovim alone and compare its screen with `test/expected/NAME-COLSxROWS.nvim`.
 `--update` saves those screens instead of checking them; read their diff before
 you keep it. The leaf comparison runs with `cursor = false`, as leaf has no
-reading cursor.
+reading cursor, and with leaf's `max_width` of 76.
 
 ## Where leaf and the plugin differ on purpose
 
 - The reader uses your Neovim Normal colors; leaf uses the terminal's.
+- The column is 90 cells wide at most by default; leaf's is 76. The leaf
+  comparison sets `max_width = 76`.
 - Splitting a reader (`:split`, `:vsplit`) gives the new window its own reader.
 - Hovering a link (not in leaf) shows it bold, underlined and cyan, puts its
-  destination in the footer, and asks Ghostty for a hand pointer (OSC 22).
+  destination in the footer, and asks Ghostty for a hand pointer (OSC 22),
+  with focus in the reader or not.
 - Neovim has no option to hide the cursor, so the reader sends `CSI ?25l`
   while it has focus.
 - A reading cursor (`cursor = true`, the default): a block in the margin
   that `j`/`k` move, with `<C-d>`/`<C-u>` as Neovim has them.
 - The reader redraws while you type in the source, and scrolls the least
   that shows the rows an edit changed.
+- Selecting is Neovim's: a drag starts Visual mode (leaf's drag marks and
+  copies on release), the `Visual` color goes from one end to the other, the
+  terminal cursor shows the end that moves, `y` copies with no message, and
+  scroll keys stop at the end of the page. `y` copies the page text, as
+  leaf's drag does.
+- In Normal mode the hidden cursor stays at the start of the text, so a
+  motion like `w` can't move it out of sight; `v` starts where the reading
+  cursor shows. The reading cursor takes Neovim's cursor color.
 - Keys are Neovim's where leaf's would conflict: `<C-f>`/`<C-b>`, `gg`, counts,
   Visual mode `y` to copy, `<C-o>` as well as `H` for link history.
 
