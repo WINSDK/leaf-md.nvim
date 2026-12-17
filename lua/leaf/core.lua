@@ -35,8 +35,8 @@ local function load_core()
     candidates[#candidates + 1] = vim.env.LEAF_CORE_LIB
   end
   candidates[#candidates + 1] = root .. "/lib/" .. name
-  candidates[#candidates + 1] = root .. "/core/target/release/" .. name
-  candidates[#candidates + 1] = root .. "/core/target/debug/" .. name
+  candidates[#candidates + 1] = root .. "/target/release/" .. name
+  candidates[#candidates + 1] = root .. "/target/debug/" .. name
 
   local stat = (vim.uv or vim.loop).fs_stat
   for _, path in ipairs(candidates) do
@@ -48,7 +48,7 @@ local function load_core()
   error(
     "leaf.nvim: native library '"
       .. name
-      .. "' not found. Build it with `cargo build --release --manifest-path core/Cargo.toml` "
+      .. "' not found. Build it with `cargo build --release` "
       .. "(searched: "
       .. table.concat(candidates, ", ")
       .. ")"
