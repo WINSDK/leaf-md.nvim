@@ -45,6 +45,8 @@ Call `require("leaf").setup(opts)` with any of the following defaults:
     -- Render math, Mermaid diagrams, and images via Kitty graphics.
     -- When false, math falls back to TeX and images are omitted.
     images = true,
+    -- Milliseconds without a key in Insert mode before the reader redraws.
+    typing_pause = 50,
   })
 <
 ==============================================================================

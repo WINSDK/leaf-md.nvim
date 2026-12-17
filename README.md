@@ -90,6 +90,8 @@ require("leaf").setup({
   -- Render math, Mermaid diagrams, and images using Kitty graphics.
   -- When false, math falls back to TeX and images are omitted.
   images = true,
+  -- Milliseconds without a key in Insert mode before the reader redraws.
+  typing_pause = 50,
 })
 ```
 

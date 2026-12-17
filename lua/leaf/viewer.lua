@@ -18,14 +18,14 @@ M.readers = {}
 local DEFAULT_MAX_WIDTH = 76
 local FOOTER_ROWS = 3
 local PREFIX = 1
--- Milliseconds without a key in Insert mode before the reader redraws.
-local TYPING_PAUSE = 50
 
 M.config = {
   max_width = DEFAULT_MAX_WIDTH,
   -- Math, Mermaid diagrams and pictures, drawn with Kitty graphics. Off, math
   -- shows its TeX and pictures are left out, as when leaf can't draw them.
   images = true,
+  -- Milliseconds without a key in Insert mode before the reader redraws.
+  typing_pause = 50,
 }
 
 -- viewer.rs `FALLBACK_INK` and `FALLBACK_PAPER`.
@@ -1066,7 +1066,7 @@ function M.open(saved, history)
         if state.typed == typed and M.readers[state.buf] then
           M.draw(state)
         end
-      end, TYPING_PAUSE)
+      end, M.config.typing_pause)
     end,
   })
   vim.api.nvim_create_autocmd({ "ModeChanged", "CursorMoved" }, {
