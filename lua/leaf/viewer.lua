@@ -19,7 +19,7 @@ local DEFAULT_MAX_WIDTH = 76
 local FOOTER_ROWS = 3
 local PREFIX = 1
 -- Milliseconds without a key in Insert mode before the reader redraws.
-local TYPING_PAUSE = 150
+local TYPING_PAUSE = 50
 
 M.config = {
   max_width = DEFAULT_MAX_WIDTH,
@@ -36,6 +36,15 @@ local ns = vim.api.nvim_create_namespace("leaf")
 local groups, styles = {}, {}
 -- Defined with the figures, below `draw`, which calls them.
 local draw_figures, redraw_figures, clear_figures
+
+local function free_stale(state)
+  for _, image in ipairs(state.stale) do
+    if image then
+      images.free(image)
+    end
+  end
+  state.stale = {}
+end
 
 local function hl_group(style)
   local key = S.key(style)
@@ -348,8 +357,12 @@ function M.draw(state, hold)
   end
   M.clamp(state)
   draw_footer(state)
-  -- A new layout draws every figure again.
-  clear_figures(state)
+  -- A new layout draws every figure again. The old ones stay until the new
+  -- ones replace them, so the page does not flash empty while typing.
+  for _, image in pairs(state.uploads) do
+    state.stale[#state.stale + 1] = image
+  end
+  state.uploads = {}
   redraw_figures(state)
 end
 
@@ -436,6 +449,7 @@ draw_figures = function(state)
     end
   end
   images.flush(state.placed, wanted)
+  free_stale(state)
   for key, image in pairs(state.uploads) do
     if not used[key] then
       if image then
@@ -458,6 +472,7 @@ end
 
 clear_figures = function(state)
   images.flush(state.placed, {})
+  free_stale(state)
   for _, image in pairs(state.uploads) do
     if image then
       images.free(image)
@@ -993,6 +1008,7 @@ function M.open(saved, history)
     saved = {},
     history = history or { back = {}, forward = {} },
     uploads = {},
+    stale = {},
     placed = {},
   }
   for _, name in ipairs(SAVED) do
