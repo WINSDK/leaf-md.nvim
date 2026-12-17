@@ -186,7 +186,7 @@ struct Own {
 
 const READER: &[&str] = &["Leaf"];
 // The source on the left, its reader on the right, typing in the source.
-const SPLIT: &[&str] = &["vsplit", "wincmd l", "Leaf", "wincmd h"];
+const SPLIT: &[&str] = &["Vleaf"];
 
 fn own() -> Vec<Own> {
     let o = |name, file, cols, rows, commands, keys: &str| Own {
@@ -207,6 +207,9 @@ fn own() -> Vec<Own> {
         o("cursor-Ggg", "long.md", 80, 24, READER, "Ggg"),
         o("cursor-image", "images.md", 80, 24, READER, "jjj"),
         o("cursor-visual", "basic.md", 80, 24, READER, "jjjVj"),
+        // The cursor shows only while the reader has focus.
+        o("cursor-focus", "long.md", 120, 30, SPLIT, r"\x17l5j"),
+        o("cursor-focus-leave", "long.md", 120, 30, SPLIT, r"\x17l5j\x17h"),
         // <C-e> keeps the cursor on its row until the row leaves the view.
         o("cursor-ctrl-e", "long.md", 80, 24, READER, r"5j\x05\x05"),
         o("cursor-ctrl-e-push", "long.md", 80, 24, READER, r"\x05\x05\x05"),
@@ -218,6 +221,7 @@ fn own() -> Vec<Own> {
         // The reader redraws while the source is typed into, Insert mode included.
         o("typing", "basic.md", 120, 30, SPLIT, r"Go\rtyped live"),
         o("typing-done", "basic.md", 120, 30, SPLIT, r"Go\rtyped live\e"),
+        o("typing-hleaf", "basic.md", 120, 30, &["Hleaf"], r"Go\rtyped live"),
         // An edit out of view brings its rows into the view; one in view doesn't move it.
         o("follow-below", "long.md", 120, 30, SPLIT, r"Go\rlast words\e"),
         o("follow-above", "long.md", 120, 30, SPLIT, r"\x17lG\x17h\,ggOfirst words\e"),

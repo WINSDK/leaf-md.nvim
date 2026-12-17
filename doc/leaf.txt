@@ -31,6 +31,11 @@ Open a Markdown buffer and run:
 >vim
   :Leaf
 <
+
+                                                          *:Vleaf* *:Hleaf*
+`:Vleaf` opens the reader in a split to the right of the Markdown buffer, and
+`:Hleaf` in a split below it. The cursor stays in the Markdown buffer, and the
+reader redraws as you type.
 Splits opened from a reader window (`:split`, `:vsplit`) automatically open an
 independent reader for that window.
 

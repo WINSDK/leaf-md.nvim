@@ -76,6 +76,10 @@ run:
 
 Run `:Leaf` again in the reader to go back to the Markdown buffer.
 
+To edit and read side by side, `:Vleaf` opens the reader in a split to the right and
+`:Hleaf` opens it in a split below. The cursor stays in the Markdown, and the reader
+redraws as you type.
+
 Opening splits from a reader window (`:split`, `:vsplit`) gives the new window its own
 independent reader.
 

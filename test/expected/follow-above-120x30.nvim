@@ -1,17 +1,17 @@
-00|first words                                                 │                                                           |
+00|first words                                                │                                                            |
   0-4 fg=ffffff bg=282c34
   6-10 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-01|# Long document                                             │  first words                                              |
+  59-59 fg=ffffff bg=282c34
+01|# Long document                                            │  first words                                               |
   0-0 fg=e0e2ea bg=282c34 b
   2-5 fg=e0e2ea bg=282c34 b
   7-14 fg=e0e2ea bg=282c34 b
-  60-60 fg=ffffff bg=282c34
-  63-67 fg=ffffff bg=282c34
-  69-73 fg=ffffff bg=282c34
-02|                                                            │                                                           |
-  60-60 fg=ffffff bg=282c34
-03|Paragraph 1 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+  62-66 fg=ffffff bg=282c34
+  68-72 fg=ffffff bg=282c34
+02|                                                           │                                                            |
+  59-59 fg=ffffff bg=282c34
+03|Paragraph 1 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -24,49 +24,49 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-04|han any window we test with.                                │  █   █▀█ █▄ █ █▀▀   █▀▄ █▀█ █▀▀ █ █ █▀▄▀█ █▀▀ █▄ █ ▀█▀    |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-63 fg=81a2be bg=282c34
-  67-69 fg=81a2be bg=282c34
-  71-72 fg=81a2be bg=282c34
-  74-74 fg=81a2be bg=282c34
-  76-78 fg=81a2be bg=282c34
-  82-84 fg=81a2be bg=282c34
-  86-88 fg=81a2be bg=282c34
-  90-92 fg=81a2be bg=282c34
-  94-94 fg=81a2be bg=282c34
-  96-96 fg=81a2be bg=282c34
-  98-102 fg=81a2be bg=282c34
-  104-106 fg=81a2be bg=282c34
-  108-109 fg=81a2be bg=282c34
-  111-111 fg=81a2be bg=282c34
-  113-115 fg=81a2be bg=282c34
-05|                                                            │  █▄▄ █▄█ █ ▀█ █▄█   █▄▀ █▄█ █▄▄ █▄█ █ ▀ █ ██▄ █ ▀█  █     |
-  60-60 fg=ffffff bg=282c34
-  63-65 fg=81a2be bg=282c34
-  67-69 fg=81a2be bg=282c34
-  71-71 fg=81a2be bg=282c34
-  73-74 fg=81a2be bg=282c34
-  76-78 fg=81a2be bg=282c34
-  82-84 fg=81a2be bg=282c34
-  86-88 fg=81a2be bg=282c34
-  90-92 fg=81a2be bg=282c34
-  94-96 fg=81a2be bg=282c34
-  98-98 fg=81a2be bg=282c34
-  100-100 fg=81a2be bg=282c34
-  102-102 fg=81a2be bg=282c34
-  104-106 fg=81a2be bg=282c34
-  108-108 fg=81a2be bg=282c34
-  110-111 fg=81a2be bg=282c34
-  114-114 fg=81a2be bg=282c34
-06|Paragraph 2 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+04|than any window we test with.                              │  █   █▀█ █▄ █ █▀▀   █▀▄ █▀█ █▀▀ █ █ █▀▄▀█ █▀▀ █▄ █ ▀█▀     |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-62 fg=81a2be bg=282c34
+  66-68 fg=81a2be bg=282c34
+  70-71 fg=81a2be bg=282c34
+  73-73 fg=81a2be bg=282c34
+  75-77 fg=81a2be bg=282c34
+  81-83 fg=81a2be bg=282c34
+  85-87 fg=81a2be bg=282c34
+  89-91 fg=81a2be bg=282c34
+  93-93 fg=81a2be bg=282c34
+  95-95 fg=81a2be bg=282c34
+  97-101 fg=81a2be bg=282c34
+  103-105 fg=81a2be bg=282c34
+  107-108 fg=81a2be bg=282c34
+  110-110 fg=81a2be bg=282c34
+  112-114 fg=81a2be bg=282c34
+05|                                                           │  █▄▄ █▄█ █ ▀█ █▄█   █▄▀ █▄█ █▄▄ █▄█ █ ▀ █ ██▄ █ ▀█  █      |
+  59-59 fg=ffffff bg=282c34
+  62-64 fg=81a2be bg=282c34
+  66-68 fg=81a2be bg=282c34
+  70-70 fg=81a2be bg=282c34
+  72-73 fg=81a2be bg=282c34
+  75-77 fg=81a2be bg=282c34
+  81-83 fg=81a2be bg=282c34
+  85-87 fg=81a2be bg=282c34
+  89-91 fg=81a2be bg=282c34
+  93-95 fg=81a2be bg=282c34
+  97-97 fg=81a2be bg=282c34
+  99-99 fg=81a2be bg=282c34
+  101-101 fg=81a2be bg=282c34
+  103-105 fg=81a2be bg=282c34
+  107-107 fg=81a2be bg=282c34
+  109-110 fg=81a2be bg=282c34
+  113-113 fg=81a2be bg=282c34
+06|Paragraph 2 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -79,36 +79,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-07|han any window we test with.                                │  Paragraph 1 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-08|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-09|Paragraph 3 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+07|than any window we test with.                              │  Paragraph 1 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+08|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+09|Paragraph 3 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -121,36 +121,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-10|han any window we test with.                                │  Paragraph 2 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-11|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-12|Paragraph 4 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+10|than any window we test with.                              │  Paragraph 2 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+11|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+12|Paragraph 4 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -163,36 +163,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-13|han any window we test with.                                │  Paragraph 3 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-14|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-15|Paragraph 5 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+13|than any window we test with.                              │  Paragraph 3 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+14|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+15|Paragraph 5 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -205,36 +205,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-16|han any window we test with.                                │  Paragraph 4 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-17|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-18|Paragraph 6 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+16|than any window we test with.                              │  Paragraph 4 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+17|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+18|Paragraph 6 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -247,36 +247,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-19|han any window we test with.                                │  Paragraph 5 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-20|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-21|Paragraph 7 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+19|than any window we test with.                              │  Paragraph 5 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+20|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+21|Paragraph 7 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -289,36 +289,36 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-22|han any window we test with.                                │  Paragraph 6 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-23|                                                            │  taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-24|Paragraph 8 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+22|than any window we test with.                              │  Paragraph 6 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+23|                                                           │  taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+24|Paragraph 8 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -331,37 +331,37 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-25|han any window we test with.                                │  Paragraph 7 has a few words so that the document is      |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
-  63-71 fg=ffffff bg=282c34
-  73-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-79 fg=ffffff bg=282c34
-  81-83 fg=ffffff bg=282c34
-  85-89 fg=ffffff bg=282c34
-  91-92 fg=ffffff bg=282c34
-  94-97 fg=ffffff bg=282c34
-  99-101 fg=ffffff bg=282c34
-  103-110 fg=ffffff bg=282c34
-  112-113 fg=ffffff bg=282c34
-26|                                                            │█ taller than any window we test with.                     |
-  60-60 fg=ffffff bg=282c34
-  61-61 fg=81a2be bg=282c34
-  63-68 fg=ffffff bg=282c34
-  70-73 fg=ffffff bg=282c34
-  75-77 fg=ffffff bg=282c34
-  79-84 fg=ffffff bg=282c34
-  86-87 fg=ffffff bg=282c34
-  89-92 fg=ffffff bg=282c34
-  94-98 fg=ffffff bg=282c34
-27|Paragraph 9 has a few words so that the document is taller t│                                                           |
+  59-59 fg=ffffff bg=282c34
+25|than any window we test with.                              │  Paragraph 7 has a few words so that the document is       |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+  62-70 fg=ffffff bg=282c34
+  72-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-78 fg=ffffff bg=282c34
+  80-82 fg=ffffff bg=282c34
+  84-88 fg=ffffff bg=282c34
+  90-91 fg=ffffff bg=282c34
+  93-96 fg=ffffff bg=282c34
+  98-100 fg=ffffff bg=282c34
+  102-109 fg=ffffff bg=282c34
+  111-112 fg=ffffff bg=282c34
+26|                                                           │█ taller than any window we test with.                      |
+  59-59 fg=ffffff bg=282c34
+  60-60 fg=81a2be bg=282c34
+  62-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+  74-76 fg=ffffff bg=282c34
+  78-83 fg=ffffff bg=282c34
+  85-86 fg=ffffff bg=282c34
+  88-91 fg=ffffff bg=282c34
+  93-97 fg=ffffff bg=282c34
+27|Paragraph 9 has a few words so that the document is taller │                                                            |
   0-8 fg=ffffff bg=282c34
   10-10 fg=ffffff bg=282c34
   12-14 fg=ffffff bg=282c34
@@ -374,16 +374,16 @@
   40-47 fg=ffffff bg=282c34
   49-50 fg=ffffff bg=282c34
   52-57 fg=ffffff bg=282c34
-  59-60 fg=ffffff bg=282c34
-28|han any window we test with.                                │                            0%                             |
-  0-2 fg=ffffff bg=282c34
-  4-6 fg=ffffff bg=282c34
-  8-13 fg=ffffff bg=282c34
-  15-16 fg=ffffff bg=282c34
-  18-21 fg=ffffff bg=282c34
-  23-27 fg=ffffff bg=282c34
-  60-60 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
+28|than any window we test with.                              │                             0%                             |
+  0-3 fg=ffffff bg=282c34
+  5-7 fg=ffffff bg=282c34
+  9-14 fg=ffffff bg=282c34
+  16-17 fg=ffffff bg=282c34
+  19-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  59-59 fg=ffffff bg=282c34
   89-90 fg=666666 bg=282c34
-29|                                                            │                                                           |
-  60-60 fg=ffffff bg=282c34
+29|                                                           │                                                            |
+  59-59 fg=ffffff bg=282c34
 cursor shown
