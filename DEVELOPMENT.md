@@ -40,3 +40,12 @@ Cases run in parallel, `--jobs N` at a time (default: one per CPU). `--leaf BIN`
 tests another leaf binary. Snapshots and diffs go to `test/out/`, or to `--out DIR`. See
 [`CLAUDE.md`](CLAUDE.md) for details on upstream tracking (`leaf` v0.21.3) and
 intentional differences.
+
+What the reader does that leaf doesn't (the reading cursor, `<C-d>`/`<C-u>` with it,
+redrawing while you type, scrolling to an edit) has its own cases, `own()` in
+`test/src/main.rs`. These compare Neovim's screen with the one saved in `test/expected/`.
+After an intended change to that behavior, save the new screens, then read the diff:
+
+```sh
+nix run .#test -- --update
+```

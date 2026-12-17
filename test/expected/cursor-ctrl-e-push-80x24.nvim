@@ -1,0 +1,166 @@
+00|█ █▄▄ █▄█ █ ▀█ █▄█   █▄▀ █▄█ █▄▄ █▄█ █ ▀ █ ██▄ █ ▀█  █                          |
+  0-0 fg=81a2be bg=282c34
+  2-4 fg=81a2be bg=282c34
+  6-8 fg=81a2be bg=282c34
+  10-10 fg=81a2be bg=282c34
+  12-13 fg=81a2be bg=282c34
+  15-17 fg=81a2be bg=282c34
+  21-23 fg=81a2be bg=282c34
+  25-27 fg=81a2be bg=282c34
+  29-31 fg=81a2be bg=282c34
+  33-35 fg=81a2be bg=282c34
+  37-37 fg=81a2be bg=282c34
+  39-39 fg=81a2be bg=282c34
+  41-41 fg=81a2be bg=282c34
+  43-45 fg=81a2be bg=282c34
+  47-47 fg=81a2be bg=282c34
+  49-50 fg=81a2be bg=282c34
+  53-53 fg=81a2be bg=282c34
+01|                                                                                |
+02|  Paragraph 1 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+03|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+04|                                                                                |
+05|  Paragraph 2 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+06|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+07|                                                                                |
+08|  Paragraph 3 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+09|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+10|                                                                                |
+11|  Paragraph 4 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+12|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+13|                                                                                |
+14|  Paragraph 5 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+15|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+16|                                                                                |
+17|  Paragraph 6 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+18|  we test with.                                                                 |
+  2-3 fg=ffffff bg=282c34
+  5-8 fg=ffffff bg=282c34
+  10-14 fg=ffffff bg=282c34
+19|                                                                                |
+20|  Paragraph 7 has a few words so that the document is taller than any window    |
+  2-10 fg=ffffff bg=282c34
+  12-12 fg=ffffff bg=282c34
+  14-16 fg=ffffff bg=282c34
+  18-18 fg=ffffff bg=282c34
+  20-22 fg=ffffff bg=282c34
+  24-28 fg=ffffff bg=282c34
+  30-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-49 fg=ffffff bg=282c34
+  51-52 fg=ffffff bg=282c34
+  54-59 fg=ffffff bg=282c34
+  61-64 fg=ffffff bg=282c34
+  66-68 fg=ffffff bg=282c34
+  70-75 fg=ffffff bg=282c34
+21|                                                                                |
+22|                                       2%                                       |
+  39-40 fg=666666 bg=282c34
+23|                                                                                |
+cursor hidden

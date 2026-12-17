@@ -112,6 +112,12 @@ port the OS picks; cases write the address as `127.0.0.1:8765` and `snap`
 runs them on a copy with the real port. Wheel events need no `\,` between
 them; only drags do.
 
+Behavior leaf doesn't have can't be compared with leaf, so `own()` cases run
+Neovim alone and compare its screen with `test/expected/NAME-COLSxROWS.nvim`.
+`--update` saves those screens instead of checking them; read their diff before
+you keep it. The leaf comparison runs with `cursor = false`, as leaf has no
+reading cursor.
+
 ## Where leaf and the plugin differ on purpose
 
 - The reader uses your Neovim Normal colors; leaf uses the terminal's.
@@ -120,6 +126,10 @@ them; only drags do.
   destination in the footer, and asks Ghostty for a hand pointer (OSC 22).
 - Neovim has no option to hide the cursor, so the reader sends `CSI ?25l`
   while it has focus.
+- A reading cursor (`cursor = true`, the default): a block in the margin
+  that `j`/`k` move, with `<C-d>`/`<C-u>` as Neovim has them.
+- The reader redraws while you type in the source, and scrolls the least
+  that shows the rows an edit changed.
 - Keys are Neovim's where leaf's would conflict: `<C-f>`/`<C-b>`, `gg`, counts,
   Visual mode `y` to copy, `<C-o>` as well as `H` for link history.
 

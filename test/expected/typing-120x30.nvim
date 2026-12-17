@@ -1,0 +1,137 @@
+00|# Hello                                                     │                                                           |
+  0-0 fg=e0e2ea bg=282c34 b
+  2-6 fg=e0e2ea bg=282c34 b
+  60-60 fg=ffffff bg=282c34
+01|                                                            │█                                                          |
+  60-60 fg=ffffff bg=282c34
+  61-61 fg=81a2be bg=282c34
+02|Some *italic* and **bold** text with `code` and a [link](htt│  █ █ █▀▀ █   █   █▀█                                      |
+  0-3 fg=ffffff bg=282c34
+  5-12 fg=ffffff bg=282c34 i
+  14-16 fg=ffffff bg=282c34
+  18-25 fg=ffffff bg=282c34 b
+  27-30 fg=ffffff bg=282c34
+  32-35 fg=ffffff bg=282c34
+  37-42 fg=8cf8f7 bg=282c34
+  44-46 fg=ffffff bg=282c34
+  48-48 fg=ffffff bg=282c34
+  50-59 fg=ffffff bg=282c34 u
+  60-60 fg=ffffff bg=282c34
+  63-63 fg=81a2be bg=282c34
+  65-65 fg=81a2be bg=282c34
+  67-69 fg=81a2be bg=282c34
+  71-71 fg=81a2be bg=282c34
+  75-75 fg=81a2be bg=282c34
+  79-81 fg=81a2be bg=282c34
+03|ps://example.com).                                          │  █▀█ ██▄ █▄▄ █▄▄ █▄█                                      |
+  0-16 fg=ffffff bg=282c34 u
+  17-17 fg=ffffff bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-65 fg=81a2be bg=282c34
+  67-69 fg=81a2be bg=282c34
+  71-73 fg=81a2be bg=282c34
+  75-77 fg=81a2be bg=282c34
+  79-81 fg=81a2be bg=282c34
+04|                                                            │                                                           |
+  60-60 fg=ffffff bg=282c34
+05|- one                                                       │  Some italic and bold text with code and a link           |
+  0-0 fg=8cf8f7 bg=282c34
+  2-4 fg=ffffff bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-66 fg=ffffff bg=282c34
+  68-73 fg=ffffff bg=282c34 i
+  75-77 fg=ffffff bg=282c34
+  79-82 fg=ffffff bg=282c34 b
+  84-87 fg=ffffff bg=282c34
+  89-92 fg=ffffff bg=282c34
+  94-97 fg=f0c674 bg=282c34
+  99-101 fg=ffffff bg=282c34
+  103-103 fg=ffffff bg=282c34
+  105-108 fg=ffffff bg=282c34 u
+06|- two                                                       │  (https://example.com).                                   |
+  0-0 fg=8cf8f7 bg=282c34
+  2-4 fg=ffffff bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-83 fg=666666 bg=282c34
+  84-84 fg=ffffff bg=282c34
+07|                                                            │                                                           |
+  60-60 fg=ffffff bg=282c34
+08|> A quote                                                   │  - one                                                    |
+  0-0 fg=8cf8f7 bg=282c34
+  2-2 fg=8cf8f7 bg=282c34
+  4-8 fg=8cf8f7 bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-63 fg=666666 bg=282c34
+  65-67 fg=ffffff bg=282c34
+09|                                                            │  - two                                                    |
+  60-60 fg=ffffff bg=282c34
+  63-63 fg=666666 bg=282c34
+  65-67 fg=ffffff bg=282c34
+10|typed live                                                  │                                                           |
+  0-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34
+  60-60 fg=ffffff bg=282c34
+11|~                                                           │  │ A quote                                                |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-63 fg=666666 bg=282c34
+  65-65 fg=666666 bg=282c34 i
+  67-71 fg=666666 bg=282c34 i
+12|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+13|~                                                           │  typed live                                               |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+  63-67 fg=ffffff bg=282c34
+  69-72 fg=ffffff bg=282c34
+14|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+15|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+16|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+17|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+18|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+19|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+20|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+21|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+22|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+23|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+24|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+25|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+26|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+27|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+28|~                                                           │                           100%                            |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+  88-91 fg=666666 bg=282c34
+29|~                                                           │                                                           |
+  0-0 fg=4f5258 bg=282c34
+  60-60 fg=ffffff bg=282c34
+cursor shown

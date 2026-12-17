@@ -1,4 +1,6 @@
-//! Compares leaf and `:Leaf` on the same screen, for every case.
+//! Compares leaf and `:Leaf` on the same screen, for every case. What the
+//! reader does that leaf doesn't is checked against screens saved in
+//! `test/expected/`.
 
 use snap::{ColorScheme, Screen, snap};
 use std::io::{BufRead, BufReader, Write};
@@ -171,6 +173,68 @@ fn keys() -> Vec<(&'static str, u16, u16, String, Option<String>)> {
     ]
 }
 
+// What the reader does that leaf doesn't, checked against saved screens.
+struct Own {
+    name: &'static str,
+    file: &'static str,
+    cols: u16,
+    rows: u16,
+    // Neovim commands once the plugin is loaded.
+    commands: &'static [&'static str],
+    keys: String,
+}
+
+const READER: &[&str] = &["Leaf"];
+// The source on the left, its reader on the right, typing in the source.
+const SPLIT: &[&str] = &["vsplit", "wincmd l", "Leaf", "wincmd h"];
+
+fn own() -> Vec<Own> {
+    let o = |name, file, cols, rows, commands, keys: &str| Own {
+        name,
+        file,
+        cols,
+        rows,
+        commands,
+        keys: keys.into(),
+    };
+    vec![
+        // The reading cursor: j and k move it, the page follows at the edges.
+        o("cursor-start", "long.md", 80, 24, READER, ""),
+        o("cursor-j", "long.md", 80, 24, READER, "5j"),
+        o("cursor-jk", "long.md", 80, 24, READER, "5jkk"),
+        o("cursor-past-view", "long.md", 80, 24, READER, "30j"),
+        o("cursor-G", "long.md", 80, 24, READER, "G"),
+        o("cursor-Ggg", "long.md", 80, 24, READER, "Ggg"),
+        o("cursor-image", "images.md", 80, 24, READER, "jjj"),
+        o("cursor-visual", "basic.md", 80, 24, READER, "jjjVj"),
+        // <C-e> keeps the cursor on its row until the row leaves the view.
+        o("cursor-ctrl-e", "long.md", 80, 24, READER, r"5j\x05\x05"),
+        o("cursor-ctrl-e-push", "long.md", 80, 24, READER, r"\x05\x05\x05"),
+        // <C-d> and <C-u> as Neovim has them.
+        o("cursor-ctrl-d", "long.md", 80, 24, READER, r"5j\x04"),
+        o("cursor-ctrl-d-end", "long.md", 80, 24, READER, &r"\x04".repeat(12)),
+        o("cursor-ctrl-u-top", "long.md", 80, 24, READER, r"5j\x15"),
+        o("cursor-ctrl-d-count", "long.md", 80, 24, READER, r"3\x04\x04"),
+        // The reader redraws while the source is typed into, Insert mode included.
+        o("typing", "basic.md", 120, 30, SPLIT, r"Go\rtyped live"),
+        o("typing-done", "basic.md", 120, 30, SPLIT, r"Go\rtyped live\e"),
+        // An edit out of view brings its rows into the view; one in view doesn't move it.
+        o("follow-below", "long.md", 120, 30, SPLIT, r"Go\rlast words\e"),
+        o("follow-above", "long.md", 120, 30, SPLIT, r"\x17lG\x17h\,ggOfirst words\e"),
+        o("follow-above-middle", "long.md", 120, 30, SPLIT, r"\x17lG\x17h\,/Paragraph 20\rAmiddle words\e"),
+        o("follow-in-view", "long.md", 120, 30, SPLIT, r"ggOfirst words\e"),
+        // A diagram that grows past the view comes in whole, its new rows included.
+        o(
+            "follow-diagram-grows",
+            "long.md",
+            120,
+            30,
+            SPLIT,
+            r"Go\r```mermaid\rgraph TD\r  A-->B\r```\e\,ko  B-->C\r  C-->D\e",
+        ),
+    ]
+}
+
 const DARK: Option<ColorScheme> = Some(ColorScheme::Dark);
 const LIGHT: Option<ColorScheme> = Some(ColorScheme::Light);
 const THEMES: [(&str, u32, Option<ColorScheme>, &str); 8] = [
@@ -215,6 +279,42 @@ fn all_cases(cases: &Path) -> Vec<Case> {
     all
 }
 
+// A fresh home and environment for each run, so it reads no settings,
+// history or saved places, and runs can happen at the same time.
+fn isolated(dir: &Path, side: &str, program: &str, args: &[&str], file: &Path, rex: &str) -> Command {
+    let home = dir.join(side);
+    let mut command = Command::new(program);
+    command.args(args).arg(file).env_clear();
+    command.env("PATH", std::env::var_os("PATH").unwrap_or_default());
+    command.env("HOME", &home);
+    for kind in ["CONFIG", "DATA", "CACHE", "STATE"] {
+        command.env(format!("XDG_{kind}_HOME"), home.join(kind.to_lowercase()));
+    }
+    if let Some(lib) = std::env::var_os("LEAF_CORE_LIB") {
+        command.env("LEAF_CORE_LIB", lib);
+    }
+    if !rex.is_empty() {
+        command.env("REX_SESSION", rex);
+    }
+    command
+}
+
+// Neovim with the checkout's plugin, drawing in the terminal's colors;
+// `commands` run once the plugin is loaded.
+fn nvim_args(root: &Path, commands: &[&str]) -> Vec<String> {
+    let mut args = vec!["--clean".into(), "--cmd".into(), format!("set rtp^={}", root.display())];
+    let setup = [
+        "set cmdheight=0 laststatus=0 noruler noshowmode shortmess+=FIW",
+        "hi Normal guifg=NONE guibg=NONE ctermfg=NONE ctermbg=NONE",
+        "runtime plugin/leaf.lua",
+    ];
+    for command in setup.iter().chain(commands) {
+        args.push("-c".into());
+        args.push(command.to_string());
+    }
+    args
+}
+
 fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
     let Options {
         root, out, leaf, ..
@@ -243,24 +343,8 @@ fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
         case.file.clone()
     };
 
-    // A fresh home and environment for each side, so neither reads settings,
-    // history or saved places, and the two can run at the same time.
     let command = |side: &str, program: &str, args: &[&str]| {
-        let home = dir.join(side);
-        let mut command = Command::new(program);
-        command.args(args).arg(&file).env_clear();
-        command.env("PATH", std::env::var_os("PATH").unwrap_or_default());
-        command.env("HOME", &home);
-        for kind in ["CONFIG", "DATA", "CACHE", "STATE"] {
-            command.env(format!("XDG_{kind}_HOME"), home.join(kind.to_lowercase()));
-        }
-        if let Some(lib) = std::env::var_os("LEAF_CORE_LIB") {
-            command.env("LEAF_CORE_LIB", lib);
-        }
-        if !case.rex.is_empty() {
-            command.env("REX_SESSION", case.rex);
-        }
-        command
+        isolated(&dir, side, program, args, &file, case.rex)
     };
     let screen = Screen {
         cols: case.cols,
@@ -269,23 +353,9 @@ fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
         background: case.background,
     };
 
-    let rtp = format!("set rtp^={}", root.display());
-    let nvim_args = [
-        "--clean",
-        "--cmd",
-        &rtp,
-        "-c",
-        "set cmdheight=0 laststatus=0 noruler noshowmode shortmess+=FIW",
-        "-c",
-        "hi Normal guifg=NONE guibg=NONE ctermfg=NONE ctermbg=NONE",
-        "-c",
-        "runtime plugin/leaf.lua",
-        // leaf has no reading cursor.
-        "-c",
-        "lua require('leaf').setup({ cursor = false })",
-        "-c",
-        "Leaf",
-    ];
+    // leaf has no reading cursor.
+    let nvim_args = nvim_args(root, &["lua require('leaf').setup({ cursor = false })", "Leaf"]);
+    let nvim_args: Vec<&str> = nvim_args.iter().map(String::as_str).collect();
     let (leaf, nvim) = std::thread::scope(|scope| {
         let leaf = scope.spawn(|| snap(&screen, &case.leaf_keys, command("leaf", leaf, &["open"])));
         let nvim = snap(
@@ -306,6 +376,45 @@ fn compare(options: &Options, case: &Case, id: usize, server: &str) -> bool {
     std::fs::write(out.join(format!("{name}.diff")), diff).unwrap();
     println!("{}  {name}", if leaf == nvim { "same" } else { "DIFF" });
     leaf == nvim
+}
+
+// Runs an `Own` case and compares its screen with the saved one, or saves it
+// with --update.
+fn check(options: &Options, own: &Own, id: usize) -> bool {
+    let name = format!("{}-{}x{}", own.name, own.cols, own.rows);
+    let dir = std::env::temp_dir().join(format!("leaf-md-own-{}-{id}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = options.root.join("test/cases").join(own.file);
+    let screen = Screen {
+        cols: own.cols,
+        rows: own.rows,
+        scheme: DARK,
+        background: 0x282c34,
+    };
+    let args = nvim_args(&options.root, own.commands);
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let nvim = snap(&screen, &own.keys, isolated(&dir, "nvim", "nvim", &args, &file, ""));
+    let _ = std::fs::remove_dir_all(&dir);
+
+    let expected = options.root.join("test/expected").join(format!("{name}.nvim"));
+    if options.update {
+        std::fs::create_dir_all(expected.parent().unwrap()).unwrap();
+        std::fs::write(&expected, &nvim).unwrap();
+        println!("saved {name}");
+        return true;
+    }
+    std::fs::write(options.out.join(format!("{name}.nvim")), &nvim).unwrap();
+    let Ok(saved) = std::fs::read_to_string(&expected) else {
+        println!("NEW   {name}");
+        return false;
+    };
+    let diff = similar::TextDiff::from_lines(&saved, &nvim)
+        .unified_diff()
+        .header(&format!("{name}.expected"), &format!("{name}.nvim"))
+        .to_string();
+    std::fs::write(options.out.join(format!("{name}.diff")), diff).unwrap();
+    println!("{}  {name}", if saved == nvim { "same" } else { "DIFF" });
+    saved == nvim
 }
 
 // Serves the files in `dir` for remote images. A path that is not a file gets 404.
@@ -340,7 +449,7 @@ fn answer(dir: &Path, mut stream: TcpStream) {
 }
 
 fn usage() -> ! {
-    eprintln!("usage: snap [--root CHECKOUT] [--out DIR] [--leaf BIN] [--jobs N]");
+    eprintln!("usage: snap [--root CHECKOUT] [--out DIR] [--leaf BIN] [--jobs N] [--update]");
     std::process::exit(2);
 }
 
@@ -349,12 +458,17 @@ struct Options {
     out: PathBuf,
     leaf: String,
     jobs: usize,
+    update: bool,
 }
 
 fn parse(mut args: impl Iterator<Item = String>) -> Options {
     let mut root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let (mut out, mut leaf, mut jobs) = (None, "leaf".to_string(), None);
+    let (mut out, mut leaf, mut jobs, mut update) = (None, "leaf".to_string(), None, false);
     while let Some(flag) = args.next() {
+        if flag == "--update" {
+            update = true;
+            continue;
+        }
         let Some(value) = args.next() else { usage() };
         match flag.as_str() {
             "--root" => root = value.into(),
@@ -370,6 +484,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Options {
         root,
         leaf,
         jobs: jobs.unwrap_or_else(|| std::thread::available_parallelism().map_or(1, usize::from)),
+        update,
     }
 }
 
@@ -378,7 +493,12 @@ fn main() {
     let cases_dir = options.root.join("test/cases");
     std::fs::create_dir_all(&options.out).unwrap();
 
-    let mut cases = all_cases(&cases_dir);
+    let mut cases = if options.update {
+        Vec::new()
+    } else {
+        all_cases(&cases_dir)
+    };
+    let owns = own();
 
     cases.sort_by_key(|case| std::cmp::Reverse(case.leaf_keys.matches(r"\,").count()));
 
@@ -395,10 +515,13 @@ fn main() {
                     let mut same = true;
                     loop {
                         let i = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(case) = cases.get(i) else {
+                        if let Some(case) = cases.get(i) {
+                            same &= compare(&options, case, i, &server);
+                        } else if let Some(own) = owns.get(i - cases.len()) {
+                            same &= check(&options, own, i);
+                        } else {
                             return same;
-                        };
-                        same &= compare(&options, case, i, &server);
+                        }
                     }
                 })
             })

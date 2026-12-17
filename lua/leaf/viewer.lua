@@ -309,8 +309,6 @@ local function looks(laid)
     end
     rows[i] = table.concat(parts, "\1")
   end
-  -- Every row a figure covers carries it, so a figure that grows counts as
-  -- changed down to its new last row.
   for _, figure in ipairs(laid.figures) do
     local mark = "\2" .. figure.href .. "\0" .. figure.cols .. "\0" .. figure.rows
     for i = figure.top + 1, figure.top + figure.rows do
