@@ -62,7 +62,6 @@
               exec "${nvim}/bin/nvim" "$@"
             '';
           };
-          # The scripts run from the repo, so they test the current Lua and cases.
           mkTestApp =
             name: script:
             pkgs.writeShellApplication {
@@ -128,7 +127,6 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
-              self.packages.${system}.snap
               leaf.packages.${system}.default
               rustc
               cargo
@@ -137,11 +135,16 @@
               rustfmt
               neovim
               nodejs
+              pkg-config
+              libghostty-vt
               python3
               curl
               stylua
               nixfmt
             ];
+            shellHook = ''
+              export PATH="$PWD/target/release:$PATH"
+            '';
           };
         }
       );
