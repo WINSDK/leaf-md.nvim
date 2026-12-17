@@ -351,9 +351,8 @@
   98-100 fg=ffffff bg=282c34
   102-109 fg=ffffff bg=282c34
   111-112 fg=ffffff bg=282c34
-26|                                                           │█ taller than any window we test with.                      |
+26|                                                           │  taller than any window we test with.                      |
   59-59 fg=ffffff bg=282c34
-  60-60 fg=81a2be bg=282c34
   62-67 fg=ffffff bg=282c34
   69-72 fg=ffffff bg=282c34
   74-76 fg=ffffff bg=282c34

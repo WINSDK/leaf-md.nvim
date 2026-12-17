@@ -2,12 +2,11 @@
   0-4 fg=ffffff bg=282c34
   6-10 fg=ffffff bg=282c34
   59-59 fg=ffffff bg=282c34
-01|# Long document                                            │█ first words                                               |
+01|# Long document                                            │  first words                                               |
   0-0 fg=e0e2ea bg=282c34 b
   2-5 fg=e0e2ea bg=282c34 b
   7-14 fg=e0e2ea bg=282c34 b
   59-59 fg=ffffff bg=282c34
-  60-60 fg=81a2be bg=282c34
   62-66 fg=ffffff bg=282c34
   68-72 fg=ffffff bg=282c34
 02|                                                           │                                                            |

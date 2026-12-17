@@ -2,9 +2,8 @@
   0-0 fg=e0e2ea bg=282c34 b
   2-6 fg=e0e2ea bg=282c34 b
   59-59 fg=ffffff bg=282c34
-01|                                                           │█                                                           |
+01|                                                           │                                                            |
   59-59 fg=ffffff bg=282c34
-  60-60 fg=81a2be bg=282c34
 02|Some *italic* and **bold** text with `code` and a [link](ht│  █ █ █▀▀ █   █   █▀█                                       |
   0-3 fg=ffffff bg=282c34
   5-12 fg=ffffff bg=282c34 i
