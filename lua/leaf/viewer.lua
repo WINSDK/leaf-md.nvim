@@ -18,6 +18,8 @@ M.readers = {}
 local DEFAULT_MAX_WIDTH = 76
 local FOOTER_ROWS = 3
 local PREFIX = 1
+-- Milliseconds without a key in Insert mode before the reader redraws.
+local TYPING_PAUSE = 150
 
 M.config = {
   max_width = DEFAULT_MAX_WIDTH,
@@ -1036,6 +1038,19 @@ function M.open(saved, history)
     buffer = source,
     callback = function()
       M.draw(state)
+    end,
+  })
+  vim.api.nvim_create_autocmd("TextChangedI", {
+    group = state.group,
+    buffer = source,
+    callback = function()
+      state.typed = (state.typed or 0) + 1
+      local typed = state.typed
+      vim.defer_fn(function()
+        if state.typed == typed and M.readers[state.buf] then
+          M.draw(state)
+        end
+      end, TYPING_PAUSE)
     end,
   })
   vim.api.nvim_create_autocmd({ "ModeChanged", "CursorMoved" }, {

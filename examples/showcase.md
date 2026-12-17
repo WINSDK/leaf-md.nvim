@@ -22,6 +22,7 @@ $$
 \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
 $$
 
+
 | Formula | Name |
 |---|---|
 | $a^2 + b^2 = c^2$ | Pythagoras |
@@ -29,7 +30,7 @@ $$
 
 ## A diagram
 
-Needs `node` or `bun` on your PATH, as leaf does.
+Needs `node` or `bun` on your PATH, as leaf does. What is this
 
 ```mermaid
 graph LR
