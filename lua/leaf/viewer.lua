@@ -39,6 +39,8 @@ local ns = vim.api.nvim_create_namespace("leaf")
 local groups, styles = {}, {}
 -- Defined with the figures, below `draw`, which calls them.
 local draw_figures, redraw_figures, clear_figures
+-- Defined with scrolling, below `draw`, which calls it.
+local reveal
 
 local function free_stale(state)
   for _, image in ipairs(state.stale) do
@@ -297,9 +299,49 @@ local function anchor_offset(laid, anchor, offset)
   return row + (row == 0 and math.min(offset, PREFIX) or PREFIX)
 end
 
+--- Each laid row as it looks, its figures included, to compare two layouts.
+local function looks(laid)
+  local rows = {}
+  for i, row in ipairs(laid.rows) do
+    local parts = {}
+    for _, seg in ipairs(row.segs) do
+      parts[#parts + 1] = seg.x .. "\0" .. seg.text .. "\0" .. S.key(seg.style)
+    end
+    rows[i] = table.concat(parts, "\1")
+  end
+  -- Every row a figure covers carries it, so a figure that grows counts as
+  -- changed down to its new last row.
+  for _, figure in ipairs(laid.figures) do
+    local mark = "\2" .. figure.href .. "\0" .. figure.cols .. "\0" .. figure.rows
+    for i = figure.top + 1, figure.top + figure.rows do
+      rows[i] = (rows[i] or "") .. mark
+    end
+  end
+  return rows
+end
+
+--- The rows of `new` (0-based, first and last) that differ from `old`: what
+--- is left once the rows the two share at the start and at the end are
+--- trimmed. Nil when nothing differs.
+local function changed_rows(old, new)
+  local first = 0
+  while first < #old and first < #new and old[first + 1] == new[first + 1] do
+    first = first + 1
+  end
+  if first == #old and first == #new then
+    return nil
+  end
+  local old_end, new_end = #old, #new
+  while old_end > first and new_end > first and old[old_end] == new[new_end] do
+    old_end, new_end = old_end - 1, new_end - 1
+  end
+  return first, math.max(new_end - 1, first)
+end
+
 --- Lays the page out for the window's size and writes it to the buffer.
 --- `hold` keeps the text read at the top, as leaf does when images arrive.
-function M.draw(state, hold)
+--- `follow` (not in leaf) scrolls to the rows an edit of the source changed.
+function M.draw(state, hold, follow)
   if not vim.api.nvim_win_is_valid(state.win) then
     return
   end
@@ -342,6 +384,8 @@ function M.draw(state, hold)
     cell = theme.cell,
   })
   state.laid = laid
+  local old_looks = state.looks
+  state.looks = looks(laid)
 
   state.left = left
   local lines, cells = {}, {}
@@ -380,6 +424,12 @@ function M.draw(state, hold)
     end)
   end
   M.clamp(state)
+  if follow and old_looks then
+    local first, last = changed_rows(old_looks, state.looks)
+    if first then
+      reveal(state, first, last)
+    end
+  end
   draw_footer(state)
   draw_cursor(state)
   -- A new layout draws every figure again. The old ones stay until the new
@@ -572,6 +622,35 @@ local function scroll(state, delta, carry)
     lnum = math.max(math.max(top, PREFIX + 1), math.min(lnum, last))
   end
   show(state, top, lnum)
+end
+
+--- Not in leaf: scrolls the least that shows laid rows `first` to `last`
+--- (0-based), so an edit made out of view comes into it. Rows above the view
+--- come in one row below its top, so a row of context stays above them; rows
+--- below come in at its bottom, as far as that keeps their first row in view.
+reveal = function(state, first, last)
+  local view = view_height(state)
+  local from = PREFIX + first + 1
+  local to = math.min(PREFIX + last + 1, state.height)
+  local top = vim.fn.line("w0", state.win)
+  local new_top = top
+  -- One row above the edit stays in view, as context.
+  local above = from - 1
+  if above < top then
+    new_top = above
+  elseif to > top + view - 1 then
+    new_top = math.min(above, to - view + 1)
+  end
+  new_top = math.max(1, math.min(new_top, math.max(state.height - view, 0) + 1))
+  if new_top == top then
+    return
+  end
+  local lnum = new_top
+  if M.config.cursor then
+    lnum = vim.api.nvim_win_get_cursor(state.win)[1]
+    lnum = math.max(math.max(new_top, PREFIX + 1), math.min(lnum, new_top + view - 1, state.height))
+  end
+  show(state, new_top, lnum)
 end
 
 --- `<C-d>` and `<C-u>` as Neovim has them: the page and the cursor move the
@@ -1158,7 +1237,7 @@ function M.open(saved, history)
     group = state.group,
     buffer = source,
     callback = function()
-      M.draw(state)
+      M.draw(state, false, true)
     end,
   })
   vim.api.nvim_create_autocmd("TextChangedI", {
@@ -1169,7 +1248,7 @@ function M.open(saved, history)
       local typed = state.typed
       vim.defer_fn(function()
         if state.typed == typed and M.readers[state.buf] then
-          M.draw(state)
+          M.draw(state, false, true)
         end
       end, M.config.typing_pause)
     end,
