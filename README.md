@@ -124,7 +124,11 @@ Inside a `:Leaf` reader buffer:
 Visual mode and mouse drags select text as in any Neovim buffer, and `y` copies it. While
 the selection covers the title, a table, or a block with math, an image or a Mermaid
 diagram, that block shows its Markdown, so `y` copies Markdown that pastes elsewhere
-unchanged. The rows above stay where they are. A click follows a link. Hovering a link shows its destination in the footer and a hand
+unchanged. The rows above stay where they are.
+
+![A selection over a table and an image shows their Markdown; the math and the diagram below stay rendered](examples/selection.png)
+
+A click follows a link. Hovering a link shows its destination in the footer and a hand
 pointer, also while the cursor is in the Markdown beside the reader.
 
 ## Credits
