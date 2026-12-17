@@ -138,7 +138,7 @@ reading cursor, and with leaf's `max_width` of 76.
   terminal cursor shows the end that moves, `y` copies with no message, and
   scroll keys stop at the end of the page. `y` copies the page text, as
   leaf's drag does.
-- In Visual mode a top-level block with a table, math, an image or a diagram
+- In Visual mode a top-level H1, or a block with a table, math, an image or a diagram,
   shows its Markdown while the cursor is in it, until Visual mode ends, so
   `y` copies Markdown that pastes elsewhere as it was written.
 - In Normal mode the hidden cursor stays at the start of the text, so a

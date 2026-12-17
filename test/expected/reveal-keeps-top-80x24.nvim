@@ -1,0 +1,41 @@
+00|                                                                                |
+01|                                                                                |
+02|                                                                                |
+03|  ┃ ![svg logo](images/logo.svg)                                                |
+  2-2 fg=666666 bg=4f5258
+  3-3 bg=4f5258
+  4-4 fg=ffffff bg=4f5258
+  5-5 fg=666666 bg=4f5258
+  6-8 fg=8abeb7 bg=4f5258 i
+  9-9 bg=4f5258
+  10-13 fg=8abeb7 bg=4f5258 i
+  14-15 fg=666666 bg=4f5258
+  16-30 fg=81a2be bg=4f5258
+  31-31 fg=666666 bg=4f5258
+04|                                                                                |
+05|                                                                                |
+06|                                                                                |
+07|                                                                                |
+08|                                                                                |
+09|                                                                                |
+10|                                                                                |
+11|                                                                                |
+12|                                                                                |
+13|                                                                                |
+14|  The end.                                                                      |
+  2-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34
+15|                                                                                |
+16|                                                                                |
+17|                                                                                |
+18|                                                                                |
+19|                                                                                |
+20|                                                                                |
+21|                                                                                |
+22|                                      100%                                      |
+  38-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 4,3
+image at 32,9 cells 15x2 px 120x32 source 0,0 120x28 of 120x28 z=0 pixels=dfd1184a89bddf03
+image at 33,0 cells 13x1 px 104x16 source 0,0 100x16 of 100x16 z=0 pixels=24aa32108a4a6ee3
+image at 39,6 cells 2x1 px 16x16 source 0,0 16x16 of 16x16 z=0 pixels=e24cc93c52fbf683

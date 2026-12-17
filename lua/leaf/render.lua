@@ -1492,7 +1492,7 @@ function M.layout(markdown, width, opts)
     else
       ctx:block(node, 0, width)
     end
-    ctx.laid.blocks[i] = { first = first, last = #ctx.laid.rows - 1, kind = node.kind }
+    ctx.laid.blocks[i] = { first = first, last = #ctx.laid.rows - 1, kind = node.kind, depth = node.depth }
     ctx:blank()
   end
   return ctx.laid

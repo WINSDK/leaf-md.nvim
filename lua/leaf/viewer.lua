@@ -39,6 +39,7 @@ local ns = vim.api.nvim_create_namespace("leaf")
 local groups, styles = {}, {}
 -- Defined with the figures, below `draw`, which calls them.
 local draw_figures, redraw_figures, clear_figures
+local reveal_blocks
 -- Defined with scrolling, below `draw`, which calls it.
 local reveal
 
@@ -294,7 +295,8 @@ local function footer_text(state, topline)
   local view = math.max(state.screen_height - FOOTER_ROWS, 1)
   local max = math.max(height - view, 0)
   local offset = topline - 1
-  local percent = max == 0 and 100 or math.floor(offset * 100 / max)
+  -- Past the end only while Visual mode shows a block's Markdown.
+  local percent = max == 0 and 100 or math.min(math.floor(offset * 100 / max), 100)
   return percent .. "%"
 end
 
@@ -645,7 +647,9 @@ end
 
 --- viewer.rs keeps the end of the document at the bottom of the view.
 function M.clamp(state)
-  if not vim.api.nvim_win_is_valid(state.win) then
+  -- Not while Visual mode shows a block's Markdown: a shorter page then
+  -- brings rows up from below, and what is above stays where it was.
+  if not vim.api.nvim_win_is_valid(state.win) or next(state.revealed or {}) then
     return
   end
   local view = math.max(state.screen_height - FOOTER_ROWS, 1)
@@ -1118,10 +1122,11 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
   end,
 })
 
---- A block with figures or a table: Visual mode shows its Markdown, so the
---- selection and `y` take the Markdown, as it would paste elsewhere.
+--- A block with figures, a table or an H1 (drawn in block letters): Visual
+--- mode shows its Markdown, so the selection and `y` take the Markdown, as it
+--- would paste elsewhere.
 local function revealable(state, block)
-  if block.kind == "Table" then
+  if block.kind == "Table" or (block.kind == "Heading" and block.depth == 1) then
     return true
   end
   for _, figure in ipairs(state.laid.figures) do
@@ -1135,15 +1140,17 @@ end
 --- Lays the page out after `change`, and moves the cursor and the Visual
 --- mode start by the rows the layout gained or lost above them. A position in
 --- the rows that changed goes to the first of them that has the first word of
---- its row, as a table row and its Markdown share their first cell.
+--- its row, as a table row and its Markdown share their first cell, or else
+--- the same share of the way down.
 local function relayout(state, change)
   local mode = vim.fn.mode()
   local anchor = vim.fn.getpos("v")
   local cursor = vim.api.nvim_win_get_cursor(state.win)
   local before = vim.api.nvim_buf_get_lines(state.buf, 0, -1, false)
+  local top = vim.fn.line("w0", state.win)
   local old = state.looks
   change()
-  M.draw(state, true)
+  M.draw(state)
   local first, last = changed_rows(old, state.looks)
   if not first then
     return
@@ -1159,7 +1166,10 @@ local function relayout(state, change)
     end
     local lines = vim.api.nvim_buf_get_lines(state.buf, PREFIX + first, PREFIX + last + 1, false)
     local word = (before[lnum] or ""):match("[%w_]+")
-    local n = 1
+    -- With no word to find, as on a table's border, the same share of the way
+    -- down the rows.
+    local old_rows = last - delta - first + 1
+    local n = math.min(math.floor((row - first) * #lines / math.max(old_rows, 1)) + 1, #lines)
     for i, line in ipairs(lines) do
       if word and line:find(word, 1, true) then
         n = i
@@ -1179,6 +1189,12 @@ local function relayout(state, change)
     vim.cmd.normal({ mode, bang = true })
   end
   vim.api.nvim_win_set_cursor(state.win, { cl, cc })
+  -- The view keeps its top row; only the rows below the block move.
+  local tl = map(top, 0)
+  vim.api.nvim_win_call(state.win, function()
+    vim.fn.winrestview({ topline = tl })
+  end)
+  M.clamp(state)
   if mode == "v" or mode == "V" then
     local selection = visual_selection(state)
     selection.visual = true
@@ -1187,25 +1203,37 @@ local function relayout(state, change)
   state.relaying = false
 end
 
---- Reveals the block under the Visual mode cursor; out of Visual mode, lays
---- the revealed blocks out as the reader shows them again, one at a time, so
---- each move of the cursor follows one block.
-local function reveal_blocks(state)
+--- Shows the Markdown of exactly the blocks the Visual mode selection covers,
+--- however far the cursor jumped: a block the selection leaves is drawn as
+--- the reader shows it again. Out of Visual mode, every block is. One block
+--- at a time, so each relayout moves the cursor and the selection's start by
+--- one block.
+function reveal_blocks(state)
   if state.relaying or not state.laid.blocks then
     return
   end
   local mode = vim.fn.mode()
   if mode == "v" or mode == "V" then
-    local row = vim.api.nvim_win_get_cursor(state.win)[1] - 1 - PREFIX
-    for i, block in ipairs(state.laid.blocks) do
-      if row >= block.first and row <= block.last then
-        if not state.revealed[i] and revealable(state, block) then
-          relayout(state, function()
-            state.revealed[i] = true
-          end)
+    for _ = 1, 2 * #state.laid.blocks do
+      local a = vim.fn.getpos("v")[2] - 1 - PREFIX
+      local c = vim.api.nvim_win_get_cursor(state.win)[1] - 1 - PREFIX
+      local from, to = math.min(a, c), math.max(a, c)
+      local index, reveal
+      for i, block in ipairs(state.laid.blocks) do
+        local inside = block.last >= from and block.first <= to
+        if state.revealed[i] and not inside then
+          index, reveal = i, nil
+          break
+        elseif inside and not state.revealed[i] and not index and revealable(state, block) then
+          index, reveal = i, true
         end
+      end
+      if not index then
         return
       end
+      relayout(state, function()
+        state.revealed[index] = reveal
+      end)
     end
   elseif mode == "n" then
     for i in pairs(state.revealed) do
@@ -1317,7 +1345,10 @@ local function set_keys(state)
   -- `y` copies the page text, as leaf's drag does, and keeps it marked.
   vim.keymap.set("x", "y", function()
     -- Copied before Visual mode ends: ending it lays revealed blocks out
-    -- again, and the selection's offsets are in this layout.
+    -- again, and the selection's offsets are in this layout. Keys typed fast
+    -- come before CursorMoved, so the blocks the selection covers are
+    -- revealed here first.
+    reveal_blocks(state)
     set_selection(state, visual_selection(state))
     copy(state)
     -- Only the <Esc>: feedkeys with "x" would also run the keys typed after y.

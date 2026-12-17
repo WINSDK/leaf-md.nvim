@@ -1,0 +1,72 @@
+00|# Hello                                                                         |
+  0-0 fg=ffffff bg=282c34
+  2-6 fg=ffffff bg=282c34
+01|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+02|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+03|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+04|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|                                                                                |
+14|  █ █ █▀▀ █   █   █▀█                                                           |
+  2-2 fg=81a2be bg=282c34
+  4-4 fg=81a2be bg=282c34
+  6-8 fg=81a2be bg=282c34
+  10-10 fg=81a2be bg=282c34
+  14-14 fg=81a2be bg=282c34
+  18-20 fg=81a2be bg=282c34
+15|  █▀█ ██▄ █▄▄ █▄▄ █▄█                                                           |
+  2-4 fg=81a2be bg=282c34
+  6-8 fg=81a2be bg=282c34
+  10-12 fg=81a2be bg=282c34
+  14-16 fg=81a2be bg=282c34
+  18-20 fg=81a2be bg=282c34
+16|                                                                                |
+17|  Some italic and bold text with code and a link (https://example.com).         |
+  2-5 fg=ffffff bg=282c34
+  7-12 fg=ffffff bg=282c34 i
+  14-16 fg=ffffff bg=282c34
+  18-21 fg=ffffff bg=282c34 b
+  23-26 fg=ffffff bg=282c34
+  28-31 fg=ffffff bg=282c34
+  33-36 fg=f0c674 bg=282c34
+  38-40 fg=ffffff bg=282c34
+  42-42 fg=ffffff bg=282c34
+  44-47 fg=ffffff bg=282c34 u
+  49-69 fg=666666 bg=282c34
+  70-70 fg=ffffff bg=282c34
+18|                                                                                |
+19|  - one                                                                         |
+  2-2 fg=666666 bg=282c34
+  4-6 fg=ffffff bg=282c34
+20|  - two                                                                         |
+  2-2 fg=666666 bg=282c34
+  4-6 fg=ffffff bg=282c34
+21|                                                                                |
+22|                                       25%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 6,0

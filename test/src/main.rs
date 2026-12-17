@@ -206,6 +206,18 @@ fn own() -> Vec<Own> {
         o("hover-link-beside", "links.md", 120, 30, SPLIT, &hover(70, 6)),
         // A table, or a block with math, an image or a diagram, shows its
         // Markdown while the Visual cursor is in it, and y copies that Markdown.
+        o("reveal-title", "basic.md", 80, 24, PLAIN, "ggjv"),
+        o("reveal-title-copy", "basic.md", 80, 24, PLAIN, r"ggjVy:new\rp"),
+        // At the end of the page, a revealed image that is shorter than the
+        // image brings rows up from below; the rows above it stay.
+        o("reveal-keeps-top-before", "images.md", 80, 24, PLAIN, "G16k"),
+        o("reveal-keeps-top", "images.md", 80, 24, PLAIN, "G16kV"),
+        // A jump over blocks reveals every one the selection covers.
+        o("reveal-ctrl-d", "math2.md", 80, 24, PLAIN, r"V\x04"),
+        o("reveal-ctrl-d-copy", "math2.md", 80, 24, PLAIN, r"V\x04y:new\rp"),
+        o("reveal-ctrl-u", "math2.md", 80, 24, PLAIN, r"GV\x15"),
+        // Back up again, the blocks the selection leaves are drawn again.
+        o("reveal-ctrl-d-u", "math2.md", 80, 24, PLAIN, r"V\x04\x15"),
         o("reveal-table", "math2.md", 80, 24, PLAIN, r"/Formula\rV"),
         o("reveal-table-leave", "math2.md", 80, 24, PLAIN, r"/Formula\rV\e"),
         o("reveal-table-copy", "math2.md", 80, 24, PLAIN, r"/Formula\rVjjjy:new\rp"),

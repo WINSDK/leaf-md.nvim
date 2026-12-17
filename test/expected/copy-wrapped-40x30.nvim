@@ -66,7 +66,14 @@
 25|                                        |
 26|                                        |
 27|                                        |
-28|                  100%                  |
-  18-21 fg=666666 bg=282c34
-29|                                        |
-cursor shown at 31,0
+  0-39 bg=4f5258
+28|                                        |
+29|Press ENTER or type command to continue |
+  0-4 fg=8cf8f7 bg=282c34
+  6-10 fg=8cf8f7 bg=282c34
+  12-13 fg=8cf8f7 bg=282c34
+  15-18 fg=8cf8f7 bg=282c34
+  20-26 fg=8cf8f7 bg=282c34
+  28-29 fg=8cf8f7 bg=282c34
+  31-38 fg=8cf8f7 bg=282c34
+cursor shown at 39,29

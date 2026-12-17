@@ -1,0 +1,97 @@
+00|  ┃ | Formula | Meaning |                                                       |
+  2-2 fg=666666 bg=4f5258
+  3-3 bg=4f5258
+  4-4 fg=666666 bg=4f5258
+  5-5 bg=4f5258
+  6-12 fg=ffffff bg=4f5258
+  13-13 bg=4f5258
+  14-14 fg=666666 bg=4f5258
+  15-15 bg=4f5258
+  16-22 fg=ffffff bg=4f5258
+  23-23 bg=4f5258
+  24-24 fg=666666 bg=4f5258
+01|  ┃ |---|---|                                                                   |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34
+  5-7 fg=ffffff bg=282c34
+  8-8 fg=666666 bg=282c34
+  9-11 fg=ffffff bg=282c34
+  12-12 fg=666666 bg=282c34
+02|  ┃ | $E = mc^2$ | energy |                                                     |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34
+  6-7 fg=ffffff bg=282c34
+  9-9 fg=ffffff bg=282c34
+  11-15 fg=ffffff bg=282c34
+  17-17 fg=666666 bg=282c34
+  19-24 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+03|  ┃ | $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ | a sum |                           |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34
+  6-20 fg=ffffff bg=282c34
+  22-22 fg=ffffff bg=282c34
+  24-24 fg=ffffff bg=282c34
+  26-42 fg=ffffff bg=282c34
+  44-44 fg=666666 bg=282c34
+  46-46 fg=ffffff bg=282c34
+  48-50 fg=ffffff bg=282c34
+  52-52 fg=666666 bg=282c34
+04|                                                                                |
+05|  -                                                                             |
+  2-2 fg=666666 bg=282c34
+06|    A list item with      inline                                                |
+  4-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34
+  11-14 fg=ffffff bg=282c34
+  16-19 fg=ffffff bg=282c34
+  26-31 fg=ffffff bg=282c34
+07|                                                                                |
+08|  - Display math in a list:                                                     |
+  2-2 fg=666666 bg=282c34
+  4-10 fg=ffffff bg=282c34
+  12-15 fg=ffffff bg=282c34
+  17-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+  22-26 fg=ffffff bg=282c34
+09|                                                                                |
+10|                                                                                |
+11|                                                                                |
+12|                                                                                |
+13|                                                                                |
+14|                                                                                |
+15|                                                                                |
+16|                                                                                |
+17|  │ A quote with              and more text that wraps around the reading       |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34 i
+  6-10 fg=666666 bg=282c34 i
+  12-15 fg=666666 bg=282c34 i
+  30-32 fg=666666 bg=282c34 i
+  34-37 fg=666666 bg=282c34 i
+  39-42 fg=666666 bg=282c34 i
+  44-47 fg=666666 bg=282c34 i
+  49-53 fg=666666 bg=282c34 i
+  55-60 fg=666666 bg=282c34 i
+  62-64 fg=666666 bg=282c34 i
+  66-72 fg=666666 bg=282c34 i
+18|  │ column for a while.                                                         |
+  2-2 fg=666666 bg=282c34
+  4-9 fg=666666 bg=282c34 i
+  11-13 fg=666666 bg=282c34 i
+  15-15 fg=666666 bg=282c34 i
+  17-22 fg=666666 bg=282c34 i
+19|                                                                                |
+20|  Long inline math                                                              |
+  2-5 fg=ffffff bg=282c34
+  7-12 fg=ffffff bg=282c34
+  14-17 fg=ffffff bg=282c34
+21|                                                                                |
+22|                                       28%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 4,0
+image at 17,17 cells 12x1 px 96x16 source 0,0 96x16 of 96x16 z=0 pixels=08e3a842364af173
+image at 19,20 cells 59x1 px 472x16 source 0,0 472x16 of 472x16 z=0 pixels=0574ca913661f27b
+image at 21,5 cells 4x2 px 32x32 source 0,0 32x32 of 32x32 z=0 pixels=1032c51a22543aff
+image at 33,10 cells 15x6 px 120x96 source 0,0 120x96 of 120x96 z=0 pixels=bc671488b67822e6

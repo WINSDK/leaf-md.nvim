@@ -47,36 +47,36 @@
   9-9 bg=4f5258
   10-12 fg=e0e2ea bg=4f5258
   13-79 bg=4f5258
-13|                                                                                |
-14|  ┌───────────────┬───────┐                                                     |
+13|  Heading with        math                                                      |
+  2-8 fg=81a2be bg=282c34 b
+  10-13 fg=81a2be bg=282c34 b
+  22-25 fg=81a2be bg=282c34 b
+14|                                                                                |
+15|  ┌───────────────┬───────┐                                                     |
   2-26 fg=666666 bg=282c34
-15|  │Formula        │Meaning│                                                     |
+16|  │Formula        │Meaning│                                                     |
   2-2 fg=666666 bg=282c34
   3-9 fg=ffffff bg=282c34 b
   18-18 fg=666666 bg=282c34
   19-25 fg=ffffff bg=282c34 b
   26-26 fg=666666 bg=282c34
-16|  ├───────────────┼───────┤                                                     |
+17|  ├───────────────┼───────┤                                                     |
   2-26 fg=666666 bg=282c34
-17|  │               │       │                                                     |
+18|  │               │       │                                                     |
   2-2 fg=666666 bg=282c34
   18-18 fg=666666 bg=282c34
   26-26 fg=666666 bg=282c34
-18|  │               │energy │                                                     |
+19|  │               │energy │                                                     |
   2-2 fg=666666 bg=282c34
   18-18 fg=666666 bg=282c34
   19-24 fg=ffffff bg=282c34
   26-26 fg=666666 bg=282c34
-19|  ├───────────────┼───────┤                                                     |
+20|  ├───────────────┼───────┤                                                     |
   2-26 fg=666666 bg=282c34
-20|  │               │       │                                                     |
-  2-2 fg=666666 bg=282c34
-  18-18 fg=666666 bg=282c34
-  26-26 fg=666666 bg=282c34
 21|                                                                                |
-22|                                       12%                                      |
-  39-41 fg=666666 bg=282c34
+22|                                       9%                                       |
+  39-40 fg=666666 bg=282c34
 23|                                                                                |
 cursor shown at 0,0
-image at 3,17 cells 9x2 px 72x32 source 0,0 72x32 of 72x32 z=0 pixels=1734fb899d76deca
-image at 3,20 cells 15x1 px 120x16 source 0,0 120x16 of 120x16 z=0 pixels=f6f53e74b543e9bb
+image at 15,13 cells 6x1 px 48x16 source 0,0 48x16 of 48x16 z=0 pixels=23774fc8f134a487
+image at 3,18 cells 9x2 px 72x32 source 0,0 72x32 of 72x32 z=0 pixels=1734fb899d76deca

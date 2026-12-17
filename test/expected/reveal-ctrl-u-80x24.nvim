@@ -1,0 +1,114 @@
+00|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+01|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+02|  │               │a sum  │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-19 fg=ffffff bg=282c34
+  21-23 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+03|  └───────────────┴───────┘                                                     |
+  2-26 fg=666666 bg=282c34
+04|                                                                                |
+05|  -                                                                             |
+  2-2 fg=666666 bg=282c34
+06|    A list item with      inline                                                |
+  4-4 fg=ffffff bg=282c34
+  6-9 fg=ffffff bg=282c34
+  11-14 fg=ffffff bg=282c34
+  16-19 fg=ffffff bg=282c34
+  26-31 fg=ffffff bg=282c34
+07|                                                                                |
+08|  - Display math in a list:                                                     |
+  2-2 fg=666666 bg=282c34
+  4-10 fg=ffffff bg=282c34
+  12-15 fg=ffffff bg=282c34
+  17-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+  22-26 fg=ffffff bg=282c34
+09|                                                                                |
+10|                                                                                |
+11|                                                                                |
+12|                                                                                |
+13|                                                                                |
+14|                                                                                |
+15|                                                                                |
+16|                                                                                |
+17|  │ A quote with              and more text that wraps around the reading       |
+  2-2 fg=666666 bg=282c34
+  4-4 fg=666666 bg=282c34 i
+  6-10 fg=666666 bg=282c34 i
+  12-15 fg=666666 bg=282c34 i
+  30-32 fg=666666 bg=282c34 i
+  34-37 fg=666666 bg=282c34 i
+  39-42 fg=666666 bg=282c34 i
+  44-47 fg=666666 bg=282c34 i
+  49-53 fg=666666 bg=282c34 i
+  55-60 fg=666666 bg=282c34 i
+  62-64 fg=666666 bg=282c34 i
+  66-72 fg=666666 bg=282c34 i
+18|  │ column for a while.                                                         |
+  2-2 fg=666666 bg=282c34
+  4-9 fg=666666 bg=282c34 i
+  11-13 fg=666666 bg=282c34 i
+  15-15 fg=666666 bg=282c34 i
+  17-22 fg=666666 bg=282c34 i
+19|                                                                                |
+20|  ┃ Long inline math $a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_  |
+  2-2 fg=666666 bg=4f5258
+  3-3 bg=4f5258
+  4-7 fg=ffffff bg=4f5258
+  8-8 bg=4f5258
+  9-14 fg=ffffff bg=4f5258
+  15-15 bg=4f5258
+  16-19 fg=ffffff bg=4f5258
+  20-20 bg=4f5258
+  21-24 fg=ffffff bg=4f5258
+  25-25 bg=4f5258
+  26-26 fg=ffffff bg=4f5258
+  27-27 bg=4f5258
+  28-30 fg=ffffff bg=4f5258
+  31-31 bg=4f5258
+  32-32 fg=ffffff bg=4f5258
+  33-33 bg=4f5258
+  34-36 fg=ffffff bg=4f5258
+  37-37 bg=4f5258
+  38-38 fg=ffffff bg=4f5258
+  39-39 bg=4f5258
+  40-42 fg=ffffff bg=4f5258
+  43-43 bg=4f5258
+  44-44 fg=ffffff bg=4f5258
+  45-45 bg=4f5258
+  46-48 fg=ffffff bg=4f5258
+  49-49 bg=4f5258
+  50-50 fg=ffffff bg=4f5258
+  51-51 bg=4f5258
+  52-54 fg=ffffff bg=4f5258
+  55-55 bg=4f5258
+  56-56 fg=ffffff bg=4f5258
+  57-57 bg=4f5258
+  58-60 fg=ffffff bg=4f5258
+  61-61 bg=4f5258
+  62-62 fg=ffffff bg=4f5258
+  63-63 bg=4f5258
+  64-66 fg=ffffff bg=4f5258
+  67-67 bg=4f5258
+  68-68 fg=ffffff bg=4f5258
+  69-69 bg=4f5258
+  70-72 fg=ffffff bg=4f5258
+  73-73 bg=4f5258
+  74-74 fg=ffffff bg=4f5258
+  75-75 bg=4f5258
+  76-77 fg=ffffff bg=4f5258
+21|                                                                                |
+22|                                       55%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 4,20
+image at 17,17 cells 12x1 px 96x16 source 0,0 96x16 of 96x16 z=0 pixels=08e3a842364af173
+image at 21,5 cells 4x2 px 32x32 source 0,0 32x32 of 32x32 z=0 pixels=1032c51a22543aff
+image at 3,1 cells 15x2 px 120x32 source 0,0 120x32 of 120x32 z=0 pixels=0afb884e1cfbcfdb
+image at 33,10 cells 15x6 px 120x96 source 0,0 120x96 of 120x96 z=0 pixels=bc671488b67822e6

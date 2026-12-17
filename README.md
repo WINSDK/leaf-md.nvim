@@ -122,7 +122,7 @@ Inside a `:Leaf` reader buffer:
 | `q`                              | Close reader and restore the source buffer |
 
 Visual mode and mouse drags select text as in any Neovim buffer, and `y` copies it. When
-the cursor enters a table, or a block with math, an image or a Mermaid diagram, that block
+the cursor enters the title, a table, or a block with math, an image or a Mermaid diagram, it
 shows its Markdown until Visual mode ends, so `y` copies Markdown that pastes elsewhere
 unchanged. A
 click follows a link. Hovering a link shows its destination in the footer and a hand

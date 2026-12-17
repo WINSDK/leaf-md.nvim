@@ -1,0 +1,79 @@
+00|## Heading with $\alpha + \beta$ math                                           |
+  0-1 fg=ffffff bg=282c34
+  3-9 fg=ffffff bg=282c34
+  11-14 fg=ffffff bg=282c34
+  16-22 fg=ffffff bg=282c34
+  24-24 fg=ffffff bg=282c34
+  26-31 fg=ffffff bg=282c34
+  33-36 fg=ffffff bg=282c34
+01|| Formula | Meaning |                                                           |
+  0-0 fg=ffffff bg=282c34
+  2-8 fg=ffffff bg=282c34
+  10-10 fg=ffffff bg=282c34
+  12-18 fg=ffffff bg=282c34
+  20-20 fg=ffffff bg=282c34
+02|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+03|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+04|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+05|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+06|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+07|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+08|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+09|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+10|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+11|~                                                                               |
+  0-0 fg=4f5258 bg=282c34
+12|[No Name] [+]                                                                   |
+  0-2 fg=e0e2ea bg=4f5258
+  3-3 bg=4f5258
+  4-8 fg=e0e2ea bg=4f5258
+  9-9 bg=4f5258
+  10-12 fg=e0e2ea bg=4f5258
+  13-79 bg=4f5258
+13|  │Formula        │Meaning│                                                     |
+  2-2 fg=666666 bg=282c34
+  3-9 fg=ffffff bg=282c34 b
+  18-18 fg=666666 bg=282c34
+  19-25 fg=ffffff bg=282c34 b
+  26-26 fg=666666 bg=282c34
+14|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+15|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+16|  │               │energy │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-24 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+17|  ├───────────────┼───────┤                                                     |
+  2-26 fg=666666 bg=282c34
+18|  │               │       │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  26-26 fg=666666 bg=282c34
+19|  │               │a sum  │                                                     |
+  2-2 fg=666666 bg=282c34
+  18-18 fg=666666 bg=282c34
+  19-19 fg=ffffff bg=282c34
+  21-23 fg=ffffff bg=282c34
+  26-26 fg=666666 bg=282c34
+20|  └───────────────┴───────┘                                                     |
+  2-26 fg=666666 bg=282c34
+21|                                                                                |
+22|                                       18%                                      |
+  39-41 fg=666666 bg=282c34
+23|                                                                                |
+cursor shown at 0,0
+image at 3,15 cells 9x2 px 72x32 source 0,0 72x32 of 72x32 z=0 pixels=1734fb899d76deca
+image at 3,18 cells 15x2 px 120x32 source 0,0 120x32 of 120x32 z=0 pixels=0afb884e1cfbcfdb
