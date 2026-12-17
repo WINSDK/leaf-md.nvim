@@ -1,11 +1,11 @@
 # leaf-md.nvim
 
+[![Markdown typed on the left, :Leaf updating on the right](examples/demo.gif)](examples/demo.mp4)
+
 A Neovim plugin that renders Markdown buffers the same way
 [leaf](https://github.com/DeepanshuMishraa/leaf) shows them. Run `:Leaf` to turn the
 current window into a reader with matching text layout, block-letter headings, syntax
 highlighting, math formulas, Mermaid diagrams, and Kitty graphics images.
-
-![Neovim running :Leaf on examples/showcase.md](examples/preview.png)
 
 ## Requirements
 
